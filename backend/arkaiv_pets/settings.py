@@ -40,7 +40,10 @@ ROOT_URLCONF = 'arkaiv_pets.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [
+            BASE_DIR / 'templates',
+            BASE_DIR.parent / 'build',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -130,12 +133,15 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
 
 # Configuración para servir React
 REACT_APP_DIR = BASE_DIR.parent / 'build'
+
+# Solo en desarrollo usar la carpeta static local
+if DEBUG:
+    STATICFILES_DIRS = [
+        BASE_DIR / 'static',
+    ]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -163,6 +169,12 @@ if os.environ.get('RENDER'):
     }
     
     STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+    
+    # Incluir archivos estáticos del build de React
+    STATICFILES_DIRS = [
+        BASE_DIR.parent / 'build' / 'static',
+    ]
+    
     STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')

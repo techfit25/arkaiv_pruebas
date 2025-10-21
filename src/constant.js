@@ -1,2 +1,4 @@
-//const API_BASE_URL = 'http://localhost:8084/WebAPIPet/api';//'https://api.medifile.biz/api';
-export const API_BASE_URL = 'http://localhost:8000/api';
+const isDevelopment = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+export const API_BASE_URL = isDevelopment 
+  ? 'http://localhost:8000/api' 
+  : `${window.location.origin}/api`;

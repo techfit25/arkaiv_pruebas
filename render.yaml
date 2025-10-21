@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: arkaiv-pets
+    env: python
+    region: oregon
+    rootDir: backend
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn arkaiv_pets.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.18
+      - key: SECRET_KEY
+        generateValue: true
+      - key: RENDER
+        value: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: arkaiv-pets-db
+          property: connectionString
+
+databases:
+  - name: arkaiv-pets-db
+    databaseName: arkaiv_pets
+    user: arkaiv_pets
+    region: oregon
+

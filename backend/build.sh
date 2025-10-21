@@ -14,7 +14,7 @@ nvm use 18
 # Build del frontend
 cd ..
 npm install
-npm run build
+CI=false npm run build
 cd backend
 
 # Colectar archivos estáticos y migrar

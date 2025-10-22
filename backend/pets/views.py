@@ -1,7 +1,7 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from .models import (
     Pet, HealthRecord, EmergencyContact, Allergy, FeedingInfo, 
@@ -18,8 +18,15 @@ from .serializers import (
 
 
 class PetViewSet(viewsets.ModelViewSet):
-    queryset = Pet.objects.all()
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Filtrar mascotas por usuario autenticado"""
+        return Pet.objects.filter(owner=self.request.user)
+    
+    def perform_create(self, serializer):
+        """Asignar automáticamente el usuario autenticado como dueño"""
+        serializer.save(owner=self.request.user)
     
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -101,57 +108,75 @@ class PetViewSet(viewsets.ModelViewSet):
 
 
 class HealthRecordViewSet(viewsets.ModelViewSet):
-    queryset = HealthRecord.objects.all()
     serializer_class = HealthRecordSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return HealthRecord.objects.filter(pet__owner=self.request.user)
 
 
 class VeterinarianViewSet(viewsets.ModelViewSet):
-    queryset = Veterinarian.objects.all()
     serializer_class = VeterinarianSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return Veterinarian.objects.filter(pet__owner=self.request.user)
 
 
 class EmergencyContactViewSet(viewsets.ModelViewSet):
-    queryset = EmergencyContact.objects.all()
     serializer_class = EmergencyContactSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return EmergencyContact.objects.filter(pet__owner=self.request.user)
 
 
 class AllergyViewSet(viewsets.ModelViewSet):
-    queryset = Allergy.objects.all()
     serializer_class = AllergySerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return Allergy.objects.filter(pet__owner=self.request.user)
 
 
 class FeedingInfoViewSet(viewsets.ModelViewSet):
-    queryset = FeedingInfo.objects.all()
     serializer_class = FeedingInfoSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return FeedingInfo.objects.filter(pet__owner=self.request.user)
 
 
 class AlertViewSet(viewsets.ModelViewSet):
-    queryset = Alert.objects.all()
     serializer_class = AlertSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return Alert.objects.filter(pet__owner=self.request.user)
 
 
 class VaccineRecordViewSet(viewsets.ModelViewSet):
-    queryset = VaccineRecord.objects.all()
     serializer_class = VaccineRecordSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return VaccineRecord.objects.filter(pet__owner=self.request.user)
 
 
 class DewormingRecordViewSet(viewsets.ModelViewSet):
-    queryset = DewormingRecord.objects.all()
     serializer_class = DewormingRecordSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return DewormingRecord.objects.filter(pet__owner=self.request.user)
 
 
 class AlternativeTreatmentViewSet(viewsets.ModelViewSet):
-    queryset = AlternativeTreatment.objects.all()
     serializer_class = AlternativeTreatmentSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return AlternativeTreatment.objects.filter(pet__owner=self.request.user)
 
 
 class EmergencyVeterinaryViewSet(viewsets.ModelViewSet):

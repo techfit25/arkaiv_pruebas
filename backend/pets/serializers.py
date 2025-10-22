@@ -125,6 +125,7 @@ class PetSerializer(serializers.ModelSerializer):
     
     # Campos calculados
     owner_name = serializers.CharField(source='owner.username', read_only=True)
+    age = serializers.ReadOnlyField()  # Incluir explícitamente el campo age calculado
     upcoming_reminders = serializers.SerializerMethodField()
     next_deworming_date = serializers.SerializerMethodField()
     next_vaccine_date = serializers.SerializerMethodField()
@@ -162,6 +163,7 @@ class PetListSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     gender_display = serializers.CharField(source='get_gender_display', read_only=True)
     owner_name = serializers.CharField(source='owner.username', read_only=True)
+    age = serializers.ReadOnlyField()  # Incluir explícitamente el campo age calculado
     last_visit = serializers.SerializerMethodField()
     upcoming_reminders = serializers.SerializerMethodField()
     hasRecords = serializers.SerializerMethodField()
@@ -173,7 +175,7 @@ class PetListSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Pet
-        fields = ['id', 'name', 'species', 'species_display', 'breed', 'age', 'gender', 'gender_display', 
+        fields = ['id', 'name', 'species', 'species_display', 'breed', 'birth_date', 'age', 'gender', 'gender_display', 
                  'weight', 'status', 'status_display', 'owner_name', 'photo', 'last_visit', 'upcoming_reminders', 
                  'hasRecords', 'deworming_records', 'vaccine_records', 'health_records']
     

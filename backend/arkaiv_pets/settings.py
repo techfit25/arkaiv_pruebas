@@ -30,10 +30,13 @@ MIDDLEWARE = [
     'arkaiv_pets.csrf_middleware.DisableCSRFForAPIMiddleware',  # Disable CSRF for API
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'arkaiv_pets.middleware.DebugAuthMiddleware',  # Debug middleware
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Agregar debug middleware solo en desarrollo
+if DEBUG:
+    MIDDLEWARE.insert(7, 'arkaiv_pets.middleware.DebugAuthMiddleware')
 
 ROOT_URLCONF = 'arkaiv_pets.urls'
 

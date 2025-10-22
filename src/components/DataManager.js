@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authenticatedFetch } from '../services/authService';
+import { API_BASE_URL } from '../constant';
 
 // Contexto para gestión de datos
 const DataContext = createContext();
@@ -39,7 +40,7 @@ const DataProvider = ({ children }) => {
         'Authorization': `Token ${token}`
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/pets/`, {
+      const response = await fetch(`${API_BASE_URL}/pets/`, {
         headers
       });
       
@@ -131,7 +132,7 @@ const DataProvider = ({ children }) => {
         console.warn('⚠️ No hay token de autenticación');
       }
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/pets/`, {
+      const response = await fetch(`${API_BASE_URL}/pets/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -193,7 +194,7 @@ const DataProvider = ({ children }) => {
         is_primary: vetData.isPrimary || false
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/veterinarians/`, {
+      const response = await fetch(`${API_BASE_URL}/veterinarians/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -237,7 +238,7 @@ const DataProvider = ({ children }) => {
         discovered_date: allergyData.discoveredDate
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/allergies/`, {
+      const response = await fetch(`${API_BASE_URL}/allergies/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -283,7 +284,7 @@ const DataProvider = ({ children }) => {
         is_active: true
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/feeding-info/`, {
+      const response = await fetch(`${API_BASE_URL}/feeding-info/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -330,7 +331,7 @@ const DataProvider = ({ children }) => {
         notes: vaccineData.notes || ''
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/vaccine-records/`, {
+      const response = await fetch(`${API_BASE_URL}/vaccine-records/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -375,7 +376,7 @@ const DataProvider = ({ children }) => {
         notes: dewormingData.notes || ''
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/deworming-records/`, {
+      const response = await fetch(`${API_BASE_URL}/deworming-records/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -425,7 +426,7 @@ const DataProvider = ({ children }) => {
         next_due_date: healthData.hasFollowUp ? healthData.nextDueDate : null
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/health-records/`, {
+      const response = await fetch(`${API_BASE_URL}/health-records/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)
@@ -469,7 +470,7 @@ const DataProvider = ({ children }) => {
         is_primary: contactData.isPrimary
       };
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/emergency-contacts/`, {
+      const response = await fetch(`${API_BASE_URL}/emergency-contacts/`, {
         method: 'POST',
         headers,
         body: JSON.stringify(backendData)

@@ -9,6 +9,7 @@ import AddHealthRecordModal from './AddHealthRecordModal';
 import AddEmergencyContactModal from './AddEmergencyContactModal';
 import EmergencyQRModal from './EmergencyQRModal';
 import { useData } from './DataManager';
+import { API_BASE_URL } from '../constant';
 
 const PetProfileView = ({ pet: initialPet, onBack }) => {
   const [activeTab, setActiveTab] = useState('info');
@@ -28,7 +29,7 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
   const reloadPetData = async () => {
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/pets/${pet.id}/`, {
+      const response = await fetch(`${API_BASE_URL}/pets/${pet.id}/`, {
         headers: {
           'Authorization': `Token ${token}`
         }
@@ -55,7 +56,7 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
     
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/veterinarians/${vetId}/`, {
+      const response = await fetch(`${API_BASE_URL}/veterinarians/${vetId}/`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Token ${token}`
@@ -77,7 +78,7 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
     
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/feeding-info/${feedingId}/`, {
+      const response = await fetch(`${API_BASE_URL}/feeding-info/${feedingId}/`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Token ${token}`
@@ -99,7 +100,7 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
     
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/allergies/${allergyId}/`, {
+      const response = await fetch(`${API_BASE_URL}/allergies/${allergyId}/`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Token ${token}`
@@ -257,7 +258,7 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
     if (!window.confirm('¿Estás seguro de eliminar este contacto?')) return;
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/emergency-contacts/${contactId}/`, {
+      const response = await fetch(`${API_BASE_URL}/emergency-contacts/${contactId}/`, {
         method: 'DELETE',
         headers: { 'Authorization': `Token ${token}` }
       });

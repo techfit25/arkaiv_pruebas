@@ -161,10 +161,50 @@ const DataProvider = ({ children }) => {
     }
   };
 
-  const updatePet = (id, updates) => {
-    setPets(prev => prev.map(pet => 
-      pet.id === id ? { ...pet, ...updates, updated_date: new Date().toISOString() } : pet
-    ));
+  const updatePet = async (id, petData) => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const backendData = {
+        name: petData.name,
+        species: petData.species,
+        breed: petData.breed || '',
+        birth_date: petData.birth_date || null,
+        gender: petData.gender,
+        weight: parseFloat(petData.weight) || 0,
+        has_chip: !!petData.chip_number,
+        chip_number: petData.chip_number || ''
+      };
+
+      const token = localStorage.getItem('jwtToken');
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Token ${token}`
+      };
+
+      const response = await fetch(`${API_BASE_URL}/pets/${id}/`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(backendData)
+      });
+
+      if (response.ok) {
+        const updatedPet = await response.json();
+        console.log('✅ Mascota actualizada exitosamente:', updatedPet);
+        await loadPetsFromBackend();
+        return updatedPet;
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Error al actualizar mascota');
+      }
+    } catch (error) {
+      console.error('❌ Error al actualizar mascota:', error);
+      setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const deletePet = (id) => {

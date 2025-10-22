@@ -11,7 +11,7 @@ import EmergencyQRModal from './EmergencyQRModal';
 import { useData } from './DataManager';
 import { API_BASE_URL } from '../constant';
 
-const PetProfileView = ({ pet: initialPet, onBack }) => {
+const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
   const [activeTab, setActiveTab] = useState('info');
   const [showVetModal, setShowVetModal] = useState(false);
   const [showFeedingModal, setShowFeedingModal] = useState(false);
@@ -278,6 +278,11 @@ const PetProfileView = ({ pet: initialPet, onBack }) => {
         <button className="btn-back" onClick={onBack}>
           ← Volver al Dashboard
         </button>
+        {onEdit && (
+          <button className="btn-edit" onClick={() => onEdit(pet)}>
+            ✏️ Editar Mascota
+          </button>
+        )}
       </div>
 
       {/* Pet Info Card */}

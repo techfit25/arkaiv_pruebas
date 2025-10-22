@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import './AddPetModal.css';
 
-const AddPetModal = ({ onClose, onSubmit }) => {
+const AddPetModal = ({ onClose, onSubmit, pet = null }) => {
   const [formData, setFormData] = useState({
-    name: '',
-    species: 'dog',
-    breed: '',
-    age: '',
-    gender: 'male',
-    weight: '',
-    chip_number: '',
-    blood_type: ''
+    name: pet?.name || '',
+    species: pet?.species || 'dog',
+    breed: pet?.breed || '',
+    birth_date: pet?.birth_date || '',
+    gender: pet?.gender || 'male',
+    weight: pet?.weight || '',
+    chip_number: pet?.chip_number || '',
+    blood_type: pet?.blood_type || ''
   });
 
   const handleChange = (e) => {
@@ -29,7 +29,7 @@ const AddPetModal = ({ onClose, onSubmit }) => {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content add-pet-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>🐾 Registra tu Mascota</h2>
+          <h2>🐾 {pet ? 'Editar Mascota' : 'Registrar Mascota'}</h2>
           <button className="close-btn" onClick={onClose}>✕</button>
         </div>
 
@@ -80,16 +80,13 @@ const AddPetModal = ({ onClose, onSubmit }) => {
             </div>
 
             <div className="form-group">
-              <label>Edad (años)</label>
+              <label>Fecha de Nacimiento</label>
               <input
-                type="number"
-                name="age"
-                value={formData.age}
+                type="date"
+                name="birth_date"
+                value={formData.birth_date}
                 onChange={handleChange}
                 className="form-input"
-                placeholder="Ej: 3"
-                min="0"
-                step="0.1"
               />
             </div>
           </div>
@@ -155,7 +152,7 @@ const AddPetModal = ({ onClose, onSubmit }) => {
               Cancelar
             </button>
             <button type="submit" className="btn-primary">
-              Registrar Mascota
+              {pet ? 'Guardar Cambios' : 'Registrar Mascota'}
             </button>
           </div>
         </form>

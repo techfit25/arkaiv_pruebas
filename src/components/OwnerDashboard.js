@@ -17,8 +17,9 @@ const OwnerDashboard = ({ user, onLogout }) => {
   const [showAlertSystem, setShowAlertSystem] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showAddPetModal, setShowAddPetModal] = useState(false);
+  const [editingPet, setEditingPet] = useState(null);
 
-  const { pets, addPet, addHealthRecord, loading, error, loadPetsFromBackend } = useData();
+  const { pets, addPet, updatePet, addHealthRecord, loading, error, loadPetsFromBackend } = useData();
   
   // Cargar mascotas cuando se monta el componente
   useEffect(() => {
@@ -63,6 +64,32 @@ const OwnerDashboard = ({ user, onLogout }) => {
     }
   };
 
+  const handleEditPet = (pet) => {
+    setEditingPet(pet);
+    setShowAddPetModal(true);
+  };
+
+  const handleSavePet = async (petData) => {
+    try {
+      if (editingPet) {
+        await updatePet(editingPet.id, petData);
+        alert('✅ Mascota actualizada exitosamente');
+      } else {
+        await addPet(petData);
+      }
+      setShowAddPetModal(false);
+      setEditingPet(null);
+    } catch (error) {
+      console.error('Error al guardar mascota:', error);
+      alert('❌ Error: ' + error.message);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowAddPetModal(false);
+    setEditingPet(null);
+  };
+
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('es-ES', {
       year: 'numeric',
@@ -93,6 +120,7 @@ const OwnerDashboard = ({ user, onLogout }) => {
       <PetProfileView
         pet={selectedPet}
         onBack={handleBackToDashboard}
+        onEdit={handleEditPet}
       />
     );
   }
@@ -242,6 +270,12 @@ const OwnerDashboard = ({ user, onLogout }) => {
                             </button>
                             <button 
                               className="btn-secondary"
+                              onClick={() => handleEditPet(pet)}
+                            >
+                              ✏️ Editar Datos
+                            </button>
+                            <button 
+                              className="btn-secondary"
                               onClick={() => handleGenerateQR(pet)}
                             >
                               🆘 Generar QR de Emergencia
@@ -254,12 +288,20 @@ const OwnerDashboard = ({ user, onLogout }) => {
                             </button>
                           </>
                         ) : (
-                          <button 
-                            className="btn-primary"
-                            onClick={() => handleViewPetDetail(pet)}
-                          >
-                            Completar perfil
-                          </button>
+                          <>
+                            <button 
+                              className="btn-primary"
+                              onClick={() => handleViewPetDetail(pet)}
+                            >
+                              Completar perfil
+                            </button>
+                            <button 
+                              className="btn-secondary"
+                              onClick={() => handleEditPet(pet)}
+                            >
+                              ✏️ Editar Datos
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -323,9 +365,10 @@ const OwnerDashboard = ({ user, onLogout }) => {
       )}
 
       {showAddPetModal && (
-        <AddPetModal
-          onClose={() => setShowAddPetModal(false)}
-          onSubmit={handleAddPet}
+        <AddPetModal 
+          pet={editingPet}
+          onClose={handleCloseModal}
+          onSubmit={handleSavePet}
         />
       )}
     </div>

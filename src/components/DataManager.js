@@ -184,7 +184,7 @@ const DataProvider = ({ children }) => {
       };
 
       const response = await fetch(`${API_BASE_URL}/pets/${id}/`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers,
         body: JSON.stringify(backendData)
       });
@@ -196,7 +196,9 @@ const DataProvider = ({ children }) => {
         return updatedPet;
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.detail || 'Error al actualizar mascota');
+        console.error('❌ Error del servidor al actualizar:', errorData);
+        const errorMsg = errorData.detail || JSON.stringify(errorData) || 'Error al actualizar mascota';
+        throw new Error(errorMsg);
       }
     } catch (error) {
       console.error('❌ Error al actualizar mascota:', error);

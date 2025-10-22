@@ -18,6 +18,7 @@ from .serializers import (
 
 
 class PetViewSet(viewsets.ModelViewSet):
+    queryset = Pet.objects.all()
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
@@ -108,6 +109,7 @@ class PetViewSet(viewsets.ModelViewSet):
 
 
 class HealthRecordViewSet(viewsets.ModelViewSet):
+    queryset = HealthRecord.objects.all()
     serializer_class = HealthRecordSerializer
     permission_classes = [IsAuthenticated]
     
@@ -116,6 +118,7 @@ class HealthRecordViewSet(viewsets.ModelViewSet):
 
 
 class VeterinarianViewSet(viewsets.ModelViewSet):
+    queryset = Veterinarian.objects.all()
     serializer_class = VeterinarianSerializer
     permission_classes = [IsAuthenticated]
     
@@ -124,6 +127,7 @@ class VeterinarianViewSet(viewsets.ModelViewSet):
 
 
 class EmergencyContactViewSet(viewsets.ModelViewSet):
+    queryset = EmergencyContact.objects.all()
     serializer_class = EmergencyContactSerializer
     permission_classes = [IsAuthenticated]
     
@@ -132,6 +136,7 @@ class EmergencyContactViewSet(viewsets.ModelViewSet):
 
 
 class AllergyViewSet(viewsets.ModelViewSet):
+    queryset = Allergy.objects.all()
     serializer_class = AllergySerializer
     permission_classes = [IsAuthenticated]
     
@@ -140,6 +145,7 @@ class AllergyViewSet(viewsets.ModelViewSet):
 
 
 class FeedingInfoViewSet(viewsets.ModelViewSet):
+    queryset = FeedingInfo.objects.all()
     serializer_class = FeedingInfoSerializer
     permission_classes = [IsAuthenticated]
     
@@ -148,6 +154,7 @@ class FeedingInfoViewSet(viewsets.ModelViewSet):
 
 
 class AlertViewSet(viewsets.ModelViewSet):
+    queryset = Alert.objects.all()
     serializer_class = AlertSerializer
     permission_classes = [IsAuthenticated]
     
@@ -156,6 +163,7 @@ class AlertViewSet(viewsets.ModelViewSet):
 
 
 class VaccineRecordViewSet(viewsets.ModelViewSet):
+    queryset = VaccineRecord.objects.all()
     serializer_class = VaccineRecordSerializer
     permission_classes = [IsAuthenticated]
     
@@ -164,6 +172,7 @@ class VaccineRecordViewSet(viewsets.ModelViewSet):
 
 
 class DewormingRecordViewSet(viewsets.ModelViewSet):
+    queryset = DewormingRecord.objects.all()
     serializer_class = DewormingRecordSerializer
     permission_classes = [IsAuthenticated]
     
@@ -172,6 +181,7 @@ class DewormingRecordViewSet(viewsets.ModelViewSet):
 
 
 class AlternativeTreatmentViewSet(viewsets.ModelViewSet):
+    queryset = AlternativeTreatment.objects.all()
     serializer_class = AlternativeTreatmentSerializer
     permission_classes = [IsAuthenticated]
     

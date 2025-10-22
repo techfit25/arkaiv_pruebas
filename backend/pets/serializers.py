@@ -166,10 +166,16 @@ class PetListSerializer(serializers.ModelSerializer):
     upcoming_reminders = serializers.SerializerMethodField()
     hasRecords = serializers.SerializerMethodField()
     
+    # Incluir registros para el calendario
+    deworming_records = DewormingRecordSerializer(many=True, read_only=True)
+    vaccine_records = VaccineRecordSerializer(many=True, read_only=True)
+    health_records = HealthRecordSerializer(many=True, read_only=True)
+    
     class Meta:
         model = Pet
         fields = ['id', 'name', 'species', 'species_display', 'breed', 'age', 'gender', 'gender_display', 
-                 'weight', 'status', 'status_display', 'owner_name', 'photo', 'last_visit', 'upcoming_reminders', 'hasRecords']
+                 'weight', 'status', 'status_display', 'owner_name', 'photo', 'last_visit', 'upcoming_reminders', 
+                 'hasRecords', 'deworming_records', 'vaccine_records', 'health_records']
     
     def get_last_visit(self, obj):
         last_record = obj.health_records.order_by('-date').first()

@@ -1,0 +1,303 @@
+.emergency-view {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.emergency-view.loading,
+.emergency-view.error {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.emergency-header {
+  max-width: 800px;
+  margin: 0 auto 20px;
+}
+
+.emergency-logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.emergency-logo .logo-icon {
+  font-size: 48px;
+}
+
+.emergency-logo .logo-text h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #667eea;
+}
+
+.emergency-logo .logo-text p {
+  margin: 5px 0 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.emergency-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.emergency-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.pet-header-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40px;
+  text-align: center;
+  color: white;
+}
+
+.pet-icon-large {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.pet-basic-info h2 {
+  margin: 0 0 10px 0;
+  font-size: 36px;
+}
+
+.pet-species {
+  font-size: 18px;
+  opacity: 0.9;
+  margin: 0 0 5px 0;
+}
+
+.pet-breed {
+  font-size: 16px;
+  opacity: 0.8;
+  margin: 0;
+}
+
+.info-sections {
+  padding: 30px;
+}
+
+.info-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 4px solid #667eea;
+  background: #f8f9fa;
+}
+
+.info-section h3 {
+  margin: 0 0 15px 0;
+  color: #2d3748;
+  font-size: 20px;
+}
+
+.info-section.emergency-contact {
+  background: #fef3c7;
+  border-left-color: #f59e0b;
+}
+
+.info-section.allergies {
+  background: #fee2e2;
+  border-left-color: #ef4444;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-item .label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+}
+
+.info-item .value {
+  font-size: 16px;
+  color: #2d3748;
+}
+
+.contact-card,
+.vet-card {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.contact-name,
+.vet-name {
+  font-size: 18px;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-phone,
+.vet-phone {
+  font-size: 20px;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+.contact-phone a,
+.vet-phone a {
+  color: #f59e0b;
+  text-decoration: none;
+}
+
+.contact-relationship {
+  color: #666;
+  font-size: 14px;
+  margin: 5px 0 0 0;
+}
+
+.allergies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.allergy-item {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid #ef4444;
+}
+
+.allergy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.severity-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.severity-badge.severe {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.severity-badge.moderate {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.severity-badge.mild {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.allergy-desc {
+  color: #666;
+  font-size: 14px;
+  margin: 5px 0 0 0;
+}
+
+.badge {
+  background: #667eea;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.emergency-footer {
+  background: #f8f9fa;
+  padding: 20px 30px;
+  border-top: 2px solid #e2e8f0;
+}
+
+.footer-info {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.footer-info p:first-child {
+  font-size: 18px;
+  margin: 0 0 10px 0;
+  color: #dc2626;
+}
+
+.footer-info p:last-child {
+  color: #666;
+  margin: 0;
+}
+
+.powered-by {
+  text-align: center;
+  padding-top: 15px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.powered-by p {
+  margin: 0;
+  color: #999;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .emergency-view {
+    padding: 10px;
+  }
+
+  .pet-header-section {
+    padding: 30px 20px;
+  }
+
+  .pet-icon-large {
+    font-size: 60px;
+  }
+
+  .pet-basic-info h2 {
+    font-size: 28px;
+  }
+
+  .info-sections {
+    padding: 20px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

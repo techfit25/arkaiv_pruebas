@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login';
 import OwnerDashboard from './components/OwnerDashboard';
+import EmergencyView from './components/EmergencyView';
 import { DataProvider } from './components/DataManager';
 
 function App() {
@@ -84,6 +85,11 @@ function App() {
             <Route 
               path="/owner" 
               element={user ? <Navigate to="/dashboard" replace /> : <Navigate to="/" replace />} 
+            />
+            {/* Ruta pública de emergencia - NO requiere autenticación */}
+            <Route 
+              path="/emergency/:petId" 
+              element={<EmergencyView />} 
             />
             {/* Capturar cualquier otra ruta */}
             <Route 

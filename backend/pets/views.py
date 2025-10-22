@@ -106,6 +106,67 @@ class PetViewSet(viewsets.ModelViewSet):
         pet = self.get_object()
         reminders = pet.get_upcoming_reminders()
         return Response(reminders)
+    
+    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
+    def emergency(self, request, pk=None):
+        """Obtener información de emergencia pública de una mascota"""
+        pet = get_object_or_404(Pet, pk=pk)
+        
+        # Solo devolver información esencial de emergencia
+        emergency_data = {
+            'id': pet.id,
+            'name': pet.name,
+            'species': pet.species,
+            'species_display': pet.get_species_display(),
+            'breed': pet.breed,
+            'gender': pet.gender,
+            'gender_display': pet.get_gender_display() if pet.gender else '',
+            'age': pet.age,
+            'weight': float(pet.weight) if pet.weight else None,
+            'chip_number': pet.chip_number,
+            'emergency_contacts': [],
+            'veterinarians': [],
+            'allergies': [],
+            'last_health_record': None
+        }
+        
+        # Contactos de emergencia
+        for contact in pet.emergency_contacts.all():
+            emergency_data['emergency_contacts'].append({
+                'name': contact.name,
+                'phone': contact.phone,
+                'relationship': contact.relationship,
+                'is_primary': contact.is_primary
+            })
+        
+        # Veterinarios
+        for vet in pet.veterinarians.all():
+            emergency_data['veterinarians'].append({
+                'name': vet.name,
+                'clinic': vet.clinic,
+                'phone': vet.phone,
+                'address': vet.address,
+                'is_primary': vet.is_primary
+            })
+        
+        # Alergias (información crítica)
+        for allergy in pet.allergies.all():
+            emergency_data['allergies'].append({
+                'name': allergy.name,
+                'severity': allergy.severity,
+                'description': allergy.description
+            })
+        
+        # Último registro médico (solo info básica)
+        last_record = pet.health_records.order_by('-date').first()
+        if last_record:
+            emergency_data['last_health_record'] = {
+                'date': last_record.date,
+                'veterinarian': last_record.veterinarian,
+                'diagnosis': last_record.diagnosis
+            }
+        
+        return Response(emergency_data)
 
 
 class HealthRecordViewSet(viewsets.ModelViewSet):

@@ -175,7 +175,7 @@ const OwnerDashboard = ({ user, onLogout }) => {
           {safePets.length === 0 ? (
             <div className="no-pets">
               <div className="no-pets-icon">🐾</div>
-              <h3>✅ CORREGIDO: No tienes mascotas registradas ✅</h3>
+              <h3>No tienes mascotas registradas</h3>
               <p>Comienza registrando tu primera mascota para mantener su historial médico completo y actualizado</p>
               <button className="btn-primary" onClick={() => setShowAddPetModal(true)}>
                 ➕ Registrar mi mascota

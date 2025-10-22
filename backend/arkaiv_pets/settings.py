@@ -169,21 +169,20 @@ if os.environ.get('RENDER'):
     }
     
     STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-    
-    # Incluir archivos estáticos del build de React
-    STATICFILES_DIRS = [
-        BASE_DIR.parent / 'build' / 'static',
-    ]
-    
     STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
     
-    # CORS para producción
+    # CORS para producción - permitir el frontend de Render
+    FRONTEND_URL = os.environ.get('FRONTEND_URL', '')
     CORS_ALLOWED_ORIGINS = [
         f"https://{os.environ.get('RENDER_EXTERNAL_HOSTNAME')}",
-    ]
+        FRONTEND_URL,
+    ] if FRONTEND_URL else [f"https://{os.environ.get('RENDER_EXTERNAL_HOSTNAME')}"]
+    
+    CORS_ALLOW_ALL_ORIGINS = True  # Temporal, ajustar después con la URL del frontend
     
     CSRF_TRUSTED_ORIGINS = [
         f"https://{os.environ.get('RENDER_EXTERNAL_HOSTNAME')}",
-    ]
+        FRONTEND_URL,
+    ] if FRONTEND_URL else [f"https://{os.environ.get('RENDER_EXTERNAL_HOSTNAME')}"]

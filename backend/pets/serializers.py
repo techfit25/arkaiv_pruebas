@@ -137,11 +137,15 @@ class PetSerializer(serializers.ModelSerializer):
     
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
-        if obj.photo:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.photo.url)
-            return obj.photo.url
+        try:
+            if obj.photo and obj.photo.name:
+                request = self.context.get('request')
+                if request:
+                    return request.build_absolute_uri(obj.photo.url)
+                return obj.photo.url
+        except (ValueError, AttributeError):
+            # Si hay un error accediendo a la foto, devolver None
+            pass
         return None
     
     def get_upcoming_reminders(self, obj):
@@ -192,11 +196,15 @@ class PetListSerializer(serializers.ModelSerializer):
     
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
-        if obj.photo:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.photo.url)
-            return obj.photo.url
+        try:
+            if obj.photo and obj.photo.name:
+                request = self.context.get('request')
+                if request:
+                    return request.build_absolute_uri(obj.photo.url)
+                return obj.photo.url
+        except (ValueError, AttributeError):
+            # Si hay un error accediendo a la foto, devolver None
+            pass
         return None
     
     def get_last_visit(self, obj):

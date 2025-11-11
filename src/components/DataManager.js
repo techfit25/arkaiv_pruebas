@@ -50,6 +50,7 @@ const DataProvider = ({ children }) => {
         const petsArray = Array.isArray(data) ? data : (data.results || []);
         setPets(petsArray);
         console.log('Mascotas cargadas:', petsArray.length);
+        console.log('Datos de mascotas:', petsArray);
       } else {
         console.log('No hay mascotas en el backend o error:', response.status);
         setPets([]);
@@ -111,10 +112,25 @@ const DataProvider = ({ children }) => {
       // Agregar foto si existe
       if (photoFile) {
         formData.append('photo', photoFile);
-        console.log('📷 Foto incluida en la petición');
+        console.log('📷 Foto incluida en la petición:', {
+          name: photoFile.name,
+          type: photoFile.type,
+          size: photoFile.size
+        });
+      } else {
+        console.log('⚠️ No hay archivo de foto para subir');
       }
 
       console.log('📤 Enviando datos al backend');
+      
+      // Debug: Mostrar contenido del FormData
+      for (let pair of formData.entries()) {
+        if (pair[1] instanceof File) {
+          console.log(`  ${pair[0]}: [File] ${pair[1].name} (${pair[1].type}, ${pair[1].size} bytes)`);
+        } else {
+          console.log(`  ${pair[0]}: ${pair[1]}`);
+        }
+      }
 
       const headers = {
         'Authorization': `Token ${token}`
@@ -174,7 +190,22 @@ const DataProvider = ({ children }) => {
       // Agregar foto si existe
       if (photoFile) {
         formData.append('photo', photoFile);
-        console.log('📷 Foto incluida en la actualización');
+        console.log('📷 Foto incluida en la actualización:', {
+          name: photoFile.name,
+          type: photoFile.type,
+          size: photoFile.size
+        });
+      } else {
+        console.log('⚠️ No hay archivo de foto nuevo para subir');
+      }
+      
+      // Debug: Mostrar contenido del FormData
+      for (let pair of formData.entries()) {
+        if (pair[1] instanceof File) {
+          console.log(`  ${pair[0]}: [File] ${pair[1].name} (${pair[1].type}, ${pair[1].size} bytes)`);
+        } else {
+          console.log(`  ${pair[0]}: ${pair[1]}`);
+        }
       }
 
       const headers = {

@@ -247,8 +247,8 @@ const OwnerDashboard = ({ user, onLogout }) => {
                         <h4>{pet.name}</h4>
                         <p className="pet-breed">{pet.breed}</p>
                         <div className="pet-details">
-                          <span>Edad: {pet.age} años</span>
-                          <span>Género: {pet.gender}</span>
+                          <span>Edad: {pet.age} {pet.age === 1 ? 'año' : 'años'}</span>
+                          <span>Género: {pet.gender_display || 'No especificado'}</span>
                           <span>Peso: {pet.weight} kg</span>
                         </div>
                       </div>

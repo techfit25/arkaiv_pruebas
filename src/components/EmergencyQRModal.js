@@ -67,7 +67,7 @@ const EmergencyQRModal = ({ pet, onClose }) => {
                 <div className="qr-info-section">
                   <h4>📋 Información Básica</h4>
                   <p><strong>Nombre:</strong> {pet.name}</p>
-                  <p><strong>Especie:</strong> {pet.species}</p>
+                  <p><strong>Especie:</strong> {pet.species_display || pet.species}</p>
                   <p><strong>Raza:</strong> {pet.breed}</p>
                   {pet.chip_number && <p><strong>Chip:</strong> {pet.chip_number}</p>}
                 </div>

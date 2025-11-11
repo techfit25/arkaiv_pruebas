@@ -2,6 +2,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.shortcuts import get_object_or_404
 from .models import (
     Pet, HealthRecord, EmergencyContact, Allergy, FeedingInfo, 
@@ -20,6 +21,7 @@ from .serializers import (
 class PetViewSet(viewsets.ModelViewSet):
     queryset = Pet.objects.all()
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     
     def get_queryset(self):
         """Filtrar mascotas por usuario autenticado"""

@@ -85,57 +85,46 @@ const DataProvider = ({ children }) => {
   }, [loadPetsFromBackend]);
 
   // Funciones CRUD para mascotas
-  const addPet = async (petData) => {
+  const addPet = async (petData, photoFile = null) => {
     setLoading(true);
     setError(null);
     
     console.log('🐾 Iniciando registro de mascota:', petData);
     
     try {
-      // Obtener datos del usuario autenticado
-      const savedUser = localStorage.getItem('user');
-      let userId = 1; // Fallback
-      
-      if (savedUser) {
-        try {
-          const user = JSON.parse(savedUser);
-          userId = user.id;
-          console.log('👤 Usuario autenticado ID:', userId);
-        } catch (error) {
-          console.error('❌ Error parsing user data:', error);
-        }
-      }
-
-      // Preparar datos para el backend
-      const backendData = {
-        name: petData.name,
-        species: petData.species,
-        breed: petData.breed || '',
-        gender: petData.gender,
-        weight: parseFloat(petData.weight) || 0,
-        has_chip: !!petData.chip_number,
-        chip_number: petData.chip_number || '',
-        owner: userId
-      };
-
-      console.log('📤 Datos a enviar al backend:', backendData);
-
       const token = localStorage.getItem('jwtToken');
-      const headers = {
-        'Content-Type': 'application/json',
-      };
       
-      if (token) {
-        headers['Authorization'] = `Token ${token}`;
-        console.log('🔑 Token incluido en la petición');
-      } else {
-        console.warn('⚠️ No hay token de autenticación');
+      // Preparar FormData para enviar archivos
+      const formData = new FormData();
+      formData.append('name', petData.name);
+      formData.append('species', petData.species);
+      formData.append('breed', petData.breed || '');
+      formData.append('gender', petData.gender);
+      formData.append('weight', parseFloat(petData.weight) || 0);
+      formData.append('has_chip', !!petData.chip_number);
+      formData.append('chip_number', petData.chip_number || '');
+      
+      if (petData.birth_date) {
+        formData.append('birth_date', petData.birth_date);
       }
+      
+      // Agregar foto si existe
+      if (photoFile) {
+        formData.append('photo', photoFile);
+        console.log('📷 Foto incluida en la petición');
+      }
+
+      console.log('📤 Enviando datos al backend');
+
+      const headers = {
+        'Authorization': `Token ${token}`
+        // No incluir Content-Type, el navegador lo establecerá automáticamente con el boundary correcto
+      };
 
       const response = await fetch(`${API_BASE_URL}/pets/`, {
         method: 'POST',
         headers,
-        body: JSON.stringify(backendData)
+        body: formData
       });
 
       console.log('📡 Respuesta del servidor:', response.status);
@@ -145,7 +134,7 @@ const DataProvider = ({ children }) => {
         console.log('✅ Mascota registrada exitosamente:', newPet);
         // Recargar todas las mascotas desde el backend
         await loadPetsFromBackend();
-    return newPet;
+        return newPet;
       } else {
         const errorData = await response.json();
         console.error('❌ Error del servidor:', errorData);
@@ -161,32 +150,42 @@ const DataProvider = ({ children }) => {
     }
   };
 
-  const updatePet = async (id, petData) => {
+  const updatePet = async (id, petData, photoFile = null) => {
     setLoading(true);
     setError(null);
     
     try {
-      const backendData = {
-        name: petData.name,
-        species: petData.species,
-        breed: petData.breed || '',
-        birth_date: petData.birth_date || null,
-        gender: petData.gender,
-        weight: parseFloat(petData.weight) || 0,
-        has_chip: !!petData.chip_number,
-        chip_number: petData.chip_number || ''
-      };
-
       const token = localStorage.getItem('jwtToken');
+      
+      // Preparar FormData para enviar archivos
+      const formData = new FormData();
+      formData.append('name', petData.name);
+      formData.append('species', petData.species);
+      formData.append('breed', petData.breed || '');
+      formData.append('gender', petData.gender);
+      formData.append('weight', parseFloat(petData.weight) || 0);
+      formData.append('has_chip', !!petData.chip_number);
+      formData.append('chip_number', petData.chip_number || '');
+      
+      if (petData.birth_date) {
+        formData.append('birth_date', petData.birth_date);
+      }
+      
+      // Agregar foto si existe
+      if (photoFile) {
+        formData.append('photo', photoFile);
+        console.log('📷 Foto incluida en la actualización');
+      }
+
       const headers = {
-        'Content-Type': 'application/json',
         'Authorization': `Token ${token}`
+        // No incluir Content-Type, el navegador lo establecerá automáticamente con el boundary correcto
       };
 
       const response = await fetch(`${API_BASE_URL}/pets/${id}/`, {
         method: 'PATCH',
         headers,
-        body: JSON.stringify(backendData)
+        body: formData
       });
 
       if (response.ok) {

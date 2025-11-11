@@ -53,9 +53,9 @@ const OwnerDashboard = ({ user, onLogout }) => {
     setSelectedPet(null);
   };
 
-  const handleAddPet = async (petData) => {
+  const handleAddPet = async (petData, photoFile) => {
     try {
-      await addPet(petData);
+      await addPet(petData, photoFile);
       setShowAddPetModal(false);
       // La mascota se recarga automáticamente desde el backend
     } catch (error) {
@@ -69,13 +69,13 @@ const OwnerDashboard = ({ user, onLogout }) => {
     setShowAddPetModal(true);
   };
 
-  const handleSavePet = async (petData) => {
+  const handleSavePet = async (petData, photoFile) => {
     try {
       if (editingPet) {
-        await updatePet(editingPet.id, petData);
+        await updatePet(editingPet.id, petData, photoFile);
         alert('✅ Mascota actualizada exitosamente');
       } else {
-        await addPet(petData);
+        await addPet(petData, photoFile);
       }
       setShowAddPetModal(false);
       setEditingPet(null);
@@ -212,12 +212,28 @@ const OwnerDashboard = ({ user, onLogout }) => {
           ) : (
             <>
               <div className="pets-section">
-                <h3>Mis Mascotas</h3>
+                <div className="section-header">
+                  <h3>Mis Mascotas ({safePets.length})</h3>
+                  <button className="btn-primary" onClick={() => setShowAddPetModal(true)}>
+                    ➕ Agregar Nueva Mascota
+                  </button>
+                </div>
                 <div className="pets-grid">
                   {safePets.map(pet => (
                     <div key={pet.id} className="pet-card">
                       <div className="pet-header">
-                        <div className="pet-photo">{pet.photo}</div>
+                        <div className="pet-photo">
+                          {pet.photo_url ? (
+                            <img src={pet.photo_url} alt={pet.name} className="pet-photo-img" />
+                          ) : (
+                            <div className="pet-photo-placeholder">
+                              {pet.species === 'dog' ? '🐕' : 
+                               pet.species === 'cat' ? '🐱' : 
+                               pet.species === 'bird' ? '🦜' : 
+                               pet.species === 'rabbit' ? '🐰' : '🐾'}
+                            </div>
+                          )}
+                        </div>
                         <div className="pet-status">
                           {pet.hasRecords ? (
                             <span className="status-badge healthy">Con historial</span>
@@ -308,18 +324,6 @@ const OwnerDashboard = ({ user, onLogout }) => {
                   ))}
                 </div>
               </div>
-
-              {safePets.length === 1 && (
-                <div className="info-banner">
-                  <div className="banner-content">
-                    <div className="banner-icon">💡</div>
-                    <div className="banner-text">
-                      <h4>Plan Básico - 1 mascota registrada</h4>
-                      <p>Mantén el historial médico de tu mascota siempre actualizado</p>
-                    </div>
-                  </div>
-                </div>
-              )}
             </>
           )}
         </div>

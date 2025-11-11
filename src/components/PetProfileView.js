@@ -288,10 +288,10 @@ const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
       {/* Pet Info Card */}
       <div className="pet-info-card">
         <div className="pet-photo-large">
-          {pet.photo ? (
-            <img src={pet.photo} alt={pet.name} />
+          {pet.photo_url ? (
+            <img src={pet.photo_url} alt={pet.name} className="pet-photo-img-large" />
           ) : (
-            <div className="pet-photo-placeholder">
+            <div className="pet-photo-placeholder-large">
               {getSpeciesEmoji(pet.species)}
             </div>
           )}

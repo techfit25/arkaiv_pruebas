@@ -129,10 +129,20 @@ class PetSerializer(serializers.ModelSerializer):
     upcoming_reminders = serializers.SerializerMethodField()
     next_deworming_date = serializers.SerializerMethodField()
     next_vaccine_date = serializers.SerializerMethodField()
+    photo_url = serializers.SerializerMethodField()
     
     class Meta:
         model = Pet
         fields = '__all__'
+    
+    def get_photo_url(self, obj):
+        """Devuelve la URL completa de la foto si existe"""
+        if obj.photo:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.photo.url)
+            return obj.photo.url
+        return None
     
     def get_upcoming_reminders(self, obj):
         return obj.get_upcoming_reminders()
@@ -167,6 +177,7 @@ class PetListSerializer(serializers.ModelSerializer):
     last_visit = serializers.SerializerMethodField()
     upcoming_reminders = serializers.SerializerMethodField()
     hasRecords = serializers.SerializerMethodField()
+    photo_url = serializers.SerializerMethodField()
     
     # Incluir registros para el calendario
     deworming_records = DewormingRecordSerializer(many=True, read_only=True)
@@ -176,8 +187,17 @@ class PetListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pet
         fields = ['id', 'name', 'species', 'species_display', 'breed', 'birth_date', 'age', 'gender', 'gender_display', 
-                 'weight', 'status', 'status_display', 'owner_name', 'photo', 'last_visit', 'upcoming_reminders', 
+                 'weight', 'status', 'status_display', 'owner_name', 'photo', 'photo_url', 'last_visit', 'upcoming_reminders', 
                  'hasRecords', 'deworming_records', 'vaccine_records', 'health_records']
+    
+    def get_photo_url(self, obj):
+        """Devuelve la URL completa de la foto si existe"""
+        if obj.photo:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.photo.url)
+            return obj.photo.url
+        return None
     
     def get_last_visit(self, obj):
         last_record = obj.health_records.order_by('-date').first()

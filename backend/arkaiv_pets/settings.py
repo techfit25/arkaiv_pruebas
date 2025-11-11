@@ -148,6 +148,10 @@ if DEBUG:
         BASE_DIR / 'static',
     ]
 
+# Configuración de archivos multimedia (uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Esta configuración ya no es necesaria, está más arriba en el archivo

@@ -16,6 +16,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'cloudinary_storage',
+    'cloudinary',
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
@@ -147,6 +149,38 @@ if DEBUG:
     STATICFILES_DIRS = [
         BASE_DIR / 'static',
     ]
+
+# Configuración de Cloudinary para almacenamiento de archivos
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME', ''),
+    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', ''),
+    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', ''),
+}
+
+# Configurar Cloudinary si está disponible
+try:
+    if CLOUDINARY_STORAGE['CLOUD_NAME']:
+        import cloudinary
+        import cloudinary.uploader
+        import cloudinary.api
+        
+        cloudinary.config(
+            cloud_name=CLOUDINARY_STORAGE['CLOUD_NAME'],
+            api_key=CLOUDINARY_STORAGE['API_KEY'],
+            api_secret=CLOUDINARY_STORAGE['API_SECRET'],
+            secure=True
+        )
+        # Usar Cloudinary para archivos multimedia
+        DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+        print('✅ Cloudinary configurado correctamente')
+    else:
+        # Desarrollo local - usar sistema de archivos local
+        DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+        print('ℹ️  Usando almacenamiento local (desarrollo)')
+except ImportError:
+    # Si cloudinary no está instalado, usar almacenamiento local
+    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+    print('⚠️  Cloudinary no instalado - usando almacenamiento local')
 
 # Configuración de archivos multimedia (uploads)
 MEDIA_URL = '/media/'

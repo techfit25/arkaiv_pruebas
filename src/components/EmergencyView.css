@@ -1,6 +1,6 @@
 .emergency-view {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   padding: 20px;
 }
 
@@ -48,7 +48,7 @@
 .emergency-logo .logo-text h1 {
   margin: 0;
   font-size: 28px;
-  color: #667eea;
+  color: var(--secondary);
 }
 
 .emergency-logo .logo-text p {
@@ -70,7 +70,7 @@
 }
 
 .pet-header-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-secondary);
   padding: 40px;
   text-align: center;
   color: white;
@@ -106,8 +106,8 @@
   margin-bottom: 30px;
   padding: 20px;
   border-radius: 12px;
-  border-left: 4px solid #667eea;
-  background: #f8f9fa;
+  border-left: 4px solid var(--secondary);
+  background: var(--bg-light);
 }
 
 .info-section h3 {
@@ -233,8 +233,8 @@
 }
 
 .badge {
-  background: #667eea;
-  color: white;
+  background: var(--primary);
+  color: var(--text-light);
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 12px;

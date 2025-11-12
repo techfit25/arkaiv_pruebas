@@ -197,7 +197,7 @@
 }
 
 .info-banner {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(212, 175, 122, 0.08) 0%, rgba(239, 228, 209, 0.12) 100%);
   border-radius: var(--radius-lg);
   padding: 24px 32px;
   border: 2px solid var(--primary-pale);

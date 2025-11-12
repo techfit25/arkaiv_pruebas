@@ -1,33 +1,58 @@
 :root {
-  --primary: #667eea;
-  --primary-dark: #764ba2;
-  --primary-light: #8b9dff;
-  --primary-pale: #f0f2ff;
-  --secondary: #a78bfa;
-  --accent: #ec4899;
+  /* Colores de marca Arkaiv */
+  --primary: #1B3A52;        /* Azul Navy - Color principal */
+  --primary-dark: #132A3D;   /* Azul más oscuro */
+  --primary-light: #2D4E68;  /* Azul más claro */
+  --primary-pale: #E8EDF2;   /* Azul muy claro para fondos */
   
-  --bg-main: #fafbff;
-  --bg-card: #ffffff;
-  --bg-hover: #f8f9ff;
+  --secondary: #D4AF7A;      /* Dorado - Color secundario */
+  --secondary-dark: #B8975F; /* Dorado oscuro */
+  --secondary-light: #E3C99A;/* Dorado claro */
   
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
-  --text-muted: #94a3b8;
+  --accent: #B85F5F;         /* Rojo Terracota - Alertas y acentos */
+  --accent-light: #D17777;   /* Rojo más claro */
   
-  --border: #e2e8f0;
-  --border-light: #f1f5f9;
+  --cream: #EFE4D1;          /* Crema - Detalles suaves */
   
-  --shadow-sm: 0 1px 2px 0 rgba(102, 126, 234, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(102, 126, 234, 0.08), 0 2px 4px -1px rgba(102, 126, 234, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(102, 126, 234, 0.1), 0 4px 6px -2px rgba(102, 126, 234, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(102, 126, 234, 0.12), 0 10px 10px -5px rgba(102, 126, 234, 0.04);
+  /* Fondos */
+  --bg-main: #F8F7F5;        /* Blanco roto - Fondo principal */
+  --bg-card: #FFFFFF;        /* Blanco puro - Tarjetas */
+  --bg-hover: #F0EFE8;       /* Crema claro - Hover */
+  --bg-light: #FAFAF8;       /* Casi blanco - Fondos alternativos */
+  --bg-secondary: #E8EDF2;   /* Azul muy pálido */
   
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* Textos */
+  --text-primary: #1B3A52;   /* Azul Navy - Texto principal */
+  --text-secondary: #4A5F73; /* Azul grisáceo - Texto secundario */
+  --text-muted: #7A8B9A;     /* Gris azulado - Texto apagado */
+  --text-light: #EFE4D1;     /* Crema - Texto sobre fondos oscuros */
   
-  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Bordes */
+  --border: #D4AF7A33;       /* Dorado suave 20% opacidad */
+  --border-light: #1B3A5215; /* Azul Navy 8% opacidad */
+  --border-color: #E5DED0;   /* Crema oscuro para bordes */
+  
+  /* Sombras con tonos cálidos */
+  --shadow-sm: 0 1px 2px 0 rgba(27, 58, 82, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(27, 58, 82, 0.08), 0 2px 4px -1px rgba(27, 58, 82, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(27, 58, 82, 0.1), 0 4px 6px -2px rgba(27, 58, 82, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(27, 58, 82, 0.12), 0 10px 10px -5px rgba(27, 58, 82, 0.04);
+  --shadow-warm: 0 4px 12px rgba(212, 175, 122, 0.15);
+  
+  /* Gradientes de marca */
+  --gradient-primary: linear-gradient(135deg, #1B3A52 0%, #2D4E68 100%);
+  --gradient-secondary: linear-gradient(135deg, #D4AF7A 0%, #E3C99A 100%);
+  --gradient-warm: linear-gradient(135deg, #D4AF7A 0%, #B85F5F 100%);
+  
+  /* Border radius - más suave y orgánico */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  
+  /* Transiciones suaves */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.15s ease;
 }
 
 * {

@@ -39,37 +39,10 @@
 .header-content {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: 20px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  flex: 1;
-}
-
-.dashboard-logo {
-  height: 50px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(27, 58, 82, 0.1));
-  transition: var(--transition);
-}
-
-.dashboard-logo:hover {
-  filter: drop-shadow(0 4px 12px rgba(212, 175, 122, 0.3));
-  transform: scale(1.02);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
 }
 
 .user-info {

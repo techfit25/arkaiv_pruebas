@@ -57,10 +57,17 @@
   gap: 16px;
 }
 
-.logo-icon {
-  font-size: 64px;
-  filter: drop-shadow(0 2px 8px rgba(27, 58, 82, 0.2));
+.logo-image {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(212, 175, 122, 0.3));
   animation: float 3s ease-in-out infinite;
+  transition: var(--transition);
+}
+
+.logo-image:hover {
+  filter: drop-shadow(0 6px 16px rgba(212, 175, 122, 0.5));
 }
 
 @keyframes float {
@@ -312,6 +319,66 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .login-card {
+    margin: 20px;
+    padding: 24px;
+  }
+
+  .logo-image {
+    height: 60px;
+  }
+
+  .logo-text h1 {
+    font-size: 24px;
+  }
+
+  .logo-text p {
+    font-size: 13px;
+  }
+
+  .login-header {
+    padding: 24px 20px;
+  }
+
+  .login-content {
+    padding: 24px 20px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  .type-buttons {
+    flex-direction: column;
+  }
+
+  .type-btn {
+    width: 100%;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    margin: 10px;
+    padding: 20px;
+  }
+
+  .logo-image {
+    height: 50px;
+  }
+
+  .logo-text h1 {
+    font-size: 20px;
+  }
+
+  .logo-text p {
+    font-size: 12px;
   }
 }
 

@@ -46,7 +46,7 @@ const Login = ({ onLogin }) => {
       <div className="login-card">
         <div className="login-header">
           <div className="logo">
-            <div className="logo-icon">🐾</div>
+            <img src="/logo-arkaiv.png" alt="Arkaiv Pets" className="logo-image" />
             <div className="logo-text">
               <h1>ARKAIV PETS</h1>
               <p>Convertimos el amor en prevención</p>

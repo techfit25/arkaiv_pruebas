@@ -129,25 +129,22 @@ const OwnerDashboard = ({ user, onLogout }) => {
     <div className="owner-dashboard">
       <header className="dashboard-header">
         <div className="header-content">
-          <div className="header-left">
-            <img src="/logo-arkaiv.png" alt="Arkaiv Pets" className="dashboard-logo" />
-            <div className="user-info">
-              <div className="user-avatar">👤</div>
-              <div className="user-details">
-                <h2>Hola, {user.name}</h2>
-                <p>Panel del Dueño</p>
-              </div>
+          <div className="user-info">
+            <div className="user-avatar">👤</div>
+            <div className="user-details">
+              <h2>Hola, {user.name}</h2>
+              <p>Panel del Dueño</p>
+            </div>
+            <div className="user-actions">
+              <NotificationBell 
+                pet={safePets[0]} 
+                onOpenAlerts={() => setShowAlertSystem(true)}
+              />
             </div>
           </div>
-          <div className="header-right">
-            <NotificationBell 
-              pet={safePets[0]} 
-              onOpenAlerts={() => setShowAlertSystem(true)}
-            />
-            <button className="btn-logout" onClick={handleLogout}>
-              Cerrar Sesión
-            </button>
-          </div>
+          <button className="btn-logout" onClick={handleLogout}>
+            Cerrar Sesión
+          </button>
         </div>
       </header>
 

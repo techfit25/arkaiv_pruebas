@@ -169,26 +169,35 @@ class PetSerializer(serializers.ModelSerializer):
             return None
     
     def get_upcoming_reminders(self, obj):
-        return obj.get_upcoming_reminders()
+        try:
+            return obj.get_upcoming_reminders()
+        except Exception:
+            return []
     
     def get_next_deworming_date(self, obj):
-        next_date = obj.get_next_deworming_date()
-        if next_date:
-            return {
-                'date': next_date,
-                'days_until': (next_date - datetime.now().date()).days,
-                'is_overdue': next_date < datetime.now().date()
-            }
+        try:
+            next_date = obj.get_next_deworming_date()
+            if next_date:
+                return {
+                    'date': next_date,
+                    'days_until': (next_date - datetime.now().date()).days,
+                    'is_overdue': next_date < datetime.now().date()
+                }
+        except Exception:
+            pass
         return None
     
     def get_next_vaccine_date(self, obj):
-        next_date = obj.get_next_vaccine_date()
-        if next_date:
-            return {
-                'date': next_date,
-                'days_until': (next_date - datetime.now().date()).days,
-                'is_overdue': next_date < datetime.now().date()
-            }
+        try:
+            next_date = obj.get_next_vaccine_date()
+            if next_date:
+                return {
+                    'date': next_date,
+                    'days_until': (next_date - datetime.now().date()).days,
+                    'is_overdue': next_date < datetime.now().date()
+                }
+        except Exception:
+            pass
         return None
 
 
@@ -247,15 +256,24 @@ class PetListSerializer(serializers.ModelSerializer):
             return None
     
     def get_last_visit(self, obj):
-        last_record = obj.health_records.order_by('-date').first()
-        return last_record.date if last_record else None
+        try:
+            last_record = obj.health_records.order_by('-date').first()
+            return last_record.date if last_record else None
+        except Exception:
+            return None
     
     def get_upcoming_reminders(self, obj):
-        return obj.get_upcoming_reminders()
+        try:
+            return obj.get_upcoming_reminders()
+        except Exception:
+            return []
     
     def get_hasRecords(self, obj):
-        # Una mascota tiene registros si tiene al menos una vacuna, desparasitación o consulta médica
-        return obj.health_records.exists() or obj.vaccine_records.exists() or obj.deworming_records.exists()
+        try:
+            # Una mascota tiene registros si tiene al menos una vacuna, desparasitación o consulta médica
+            return obj.health_records.exists() or obj.vaccine_records.exists() or obj.deworming_records.exists()
+        except Exception:
+            return False
 
 
 class PetDetailSerializer(PetSerializer):

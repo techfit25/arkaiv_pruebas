@@ -66,11 +66,17 @@ const EmergencyView = () => {
       <div className="emergency-content">
         <div className="emergency-card">
           <div className="pet-header-section">
-            <div className="pet-icon-large">
-              {pet.species === 'dog' ? '🐕' : 
-               pet.species === 'cat' ? '🐈' : 
-               pet.species === 'bird' ? '🦜' : 
-               pet.species === 'rabbit' ? '🐰' : '🐾'}
+            <div className="pet-photo-emergency">
+              {pet.photo_url ? (
+                <img src={pet.photo_url} alt={pet.name} className="emergency-pet-img" />
+              ) : (
+                <div className="pet-icon-large">
+                  {pet.species === 'dog' ? '🐕' : 
+                   pet.species === 'cat' ? '🐈' : 
+                   pet.species === 'bird' ? '🦜' : 
+                   pet.species === 'rabbit' ? '🐰' : '🐾'}
+                </div>
+              )}
             </div>
             <div className="pet-basic-info">
               <h2>{pet.name}</h2>

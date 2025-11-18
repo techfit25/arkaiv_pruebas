@@ -2,6 +2,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.shortcuts import get_object_or_404
 from .models import (
     Pet, HealthRecord, EmergencyContact, Allergy, FeedingInfo, 
@@ -20,6 +21,7 @@ from .serializers import (
 class PetViewSet(viewsets.ModelViewSet):
     queryset = Pet.objects.all()
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     
     def get_queryset(self):
         """Filtrar mascotas por usuario autenticado"""
@@ -27,7 +29,16 @@ class PetViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         """Asignar automáticamente el usuario autenticado como dueño"""
+        import logging
+        logger = logging.getLogger(__name__)
+        
+        # Log para debugging
+        logger.info(f"Creating pet. Files in request: {self.request.FILES}")
+        logger.info(f"Data in request: {self.request.data}")
+        
         serializer.save(owner=self.request.user)
+        
+        logger.info(f"Pet created successfully with photo: {serializer.instance.photo}")
     
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -35,6 +46,12 @@ class PetViewSet(viewsets.ModelViewSet):
         elif self.action == 'list':
             return PetListSerializer
         return PetSerializer
+    
+    def get_serializer_context(self):
+        """Agregar request al contexto del serializer"""
+        context = super().get_serializer_context()
+        context['request'] = self.request
+        return context
     
     @action(detail=True, methods=['get'])
     def health_records(self, request, pk=None):

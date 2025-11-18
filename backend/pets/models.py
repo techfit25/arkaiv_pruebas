@@ -40,7 +40,7 @@ class Pet(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='healthy', verbose_name="Estado")
     
     # Archivos
-    photo = models.URLField(blank=True, null=True, verbose_name="Foto")
+    photo = models.ImageField(upload_to='pets/', blank=True, null=True, verbose_name="Foto")
     
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de creación")

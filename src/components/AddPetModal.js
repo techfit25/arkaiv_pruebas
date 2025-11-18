@@ -12,6 +12,9 @@ const AddPetModal = ({ onClose, onSubmit, pet = null }) => {
     chip_number: pet?.chip_number || '',
     blood_type: pet?.blood_type || ''
   });
+  
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(pet?.photo_url || null);
 
   const handleChange = (e) => {
     setFormData({
@@ -19,10 +22,23 @@ const AddPetModal = ({ onClose, onSubmit, pet = null }) => {
       [e.target.name]: e.target.value
     });
   };
+  
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setPhotoFile(file);
+      // Crear preview de la imagen
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    onSubmit(formData, photoFile);
   };
 
   return (
@@ -34,6 +50,43 @@ const AddPetModal = ({ onClose, onSubmit, pet = null }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="pet-form">
+          {/* Foto de perfil */}
+          <div className="form-group photo-upload-section">
+            <label>Foto de Perfil</label>
+            <div className="photo-upload-container">
+              {photoPreview ? (
+                <div className="photo-preview">
+                  <img src={photoPreview} alt="Vista previa" />
+                  <button 
+                    type="button" 
+                    className="remove-photo-btn"
+                    onClick={() => {
+                      setPhotoFile(null);
+                      setPhotoPreview(null);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ) : (
+                <div className="photo-placeholder">
+                  <span className="photo-icon">📷</span>
+                  <span className="photo-text">Agregar foto</span>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="photo-input"
+                id="photo-input"
+              />
+              <label htmlFor="photo-input" className="photo-input-label">
+                {photoPreview ? 'Cambiar foto' : 'Seleccionar foto'}
+              </label>
+            </div>
+          </div>
+
           <div className="form-row">
             <div className="form-group">
               <label>Nombre *</label>

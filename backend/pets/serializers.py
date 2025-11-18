@@ -212,10 +212,10 @@ class PetListSerializer(serializers.ModelSerializer):
     hasRecords = serializers.SerializerMethodField()
     photo_url = serializers.SerializerMethodField()
     
-    # Incluir registros para el calendario
-    deworming_records = DewormingRecordSerializer(many=True, read_only=True)
-    vaccine_records = VaccineRecordSerializer(many=True, read_only=True)
-    health_records = HealthRecordSerializer(many=True, read_only=True)
+    # Incluir registros para el calendario (con manejo seguro de errores)
+    deworming_records = serializers.SerializerMethodField()
+    vaccine_records = serializers.SerializerMethodField()
+    health_records = serializers.SerializerMethodField()
     
     class Meta:
         model = Pet
@@ -265,6 +265,27 @@ class PetListSerializer(serializers.ModelSerializer):
     def get_upcoming_reminders(self, obj):
         try:
             return obj.get_upcoming_reminders()
+        except Exception:
+            return []
+    
+    def get_deworming_records(self, obj):
+        try:
+            records = obj.deworming_records.all()
+            return DewormingRecordSerializer(records, many=True).data
+        except Exception:
+            return []
+    
+    def get_vaccine_records(self, obj):
+        try:
+            records = obj.vaccine_records.all()
+            return VaccineRecordSerializer(records, many=True).data
+        except Exception:
+            return []
+    
+    def get_health_records(self, obj):
+        try:
+            records = obj.health_records.all()
+            return HealthRecordSerializer(records, many=True).data
         except Exception:
             return []
     

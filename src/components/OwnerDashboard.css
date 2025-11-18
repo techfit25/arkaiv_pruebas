@@ -284,6 +284,14 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 16px;
+  position: relative;
+}
+
+.pet-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .pet-photo {
@@ -327,6 +335,35 @@
 .status-badge.new {
   background: var(--primary-pale);
   color: var(--primary);
+}
+
+.pet-delete-btn {
+  background: transparent;
+  border: none;
+  color: rgba(0, 0, 0, 0.3);
+  font-size: 24px;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  padding: 0;
+  opacity: 0.4;
+}
+
+.pet-delete-btn:hover {
+  opacity: 1;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  transform: scale(1.1);
+}
+
+.pet-card:hover .pet-delete-btn {
+  opacity: 0.6;
 }
 
 .pet-info h4 {

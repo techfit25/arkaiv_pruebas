@@ -247,8 +247,35 @@ const DataProvider = ({ children }) => {
     }
   };
 
-  const deletePet = (id) => {
-    setPets(prev => prev.filter(pet => pet.id !== id));
+  const deletePet = async (id) => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const headers = {
+        'Authorization': `Token ${token}`
+      };
+
+      const response = await fetch(`${API_BASE_URL}/pets/${id}/`, {
+        method: 'DELETE',
+        headers
+      });
+
+      if (response.ok || response.status === 204) {
+        console.log('✅ Mascota eliminada exitosamente');
+        await loadPetsFromBackend();
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || 'Error al eliminar mascota');
+      }
+    } catch (error) {
+      console.error('❌ Error al eliminar mascota:', error);
+      setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Funciones para Veterinarios

@@ -19,7 +19,7 @@ const OwnerDashboard = ({ user, onLogout }) => {
   const [showAddPetModal, setShowAddPetModal] = useState(false);
   const [editingPet, setEditingPet] = useState(null);
 
-  const { pets, addPet, updatePet, addHealthRecord, loading, error, loadPetsFromBackend } = useData();
+  const { pets, addPet, updatePet, deletePet, addHealthRecord, loading, error, loadPetsFromBackend } = useData();
   
   // Cargar mascotas cuando se monta el componente
   useEffect(() => {
@@ -234,12 +234,31 @@ const OwnerDashboard = ({ user, onLogout }) => {
                             </div>
                           )}
                         </div>
-                        <div className="pet-status">
-                          {pet.hasRecords ? (
-                            <span className="status-badge healthy">Con historial</span>
-                          ) : (
-                            <span className="status-badge new">Nueva</span>
-                          )}
+                        <div className="pet-header-right">
+                          <div className="pet-status">
+                            {pet.hasRecords ? (
+                              <span className="status-badge healthy">Con historial</span>
+                            ) : (
+                              <span className="status-badge new">Nueva</span>
+                            )}
+                          </div>
+                          <button
+                            className="pet-delete-btn"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              if (window.confirm(`¿Estás seguro de que deseas eliminar a ${pet.name}? Esta acción no se puede deshacer.`)) {
+                                try {
+                                  await deletePet(pet.id);
+                                  alert('✅ Mascota eliminada exitosamente');
+                                } catch (error) {
+                                  alert('❌ Error al eliminar mascota: ' + error.message);
+                                }
+                              }
+                            }}
+                            title="Eliminar mascota"
+                          >
+                            ×
+                          </button>
                         </div>
                       </div>
                       

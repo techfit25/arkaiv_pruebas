@@ -340,7 +340,7 @@
 .pet-delete-btn {
   background: transparent;
   border: none;
-  color: rgba(0, 0, 0, 0.3);
+  color: rgba(0, 0, 0, 0.5);
   font-size: 24px;
   line-height: 1;
   width: 24px;
@@ -352,7 +352,7 @@
   border-radius: 50%;
   transition: all 0.2s ease;
   padding: 0;
-  opacity: 0.4;
+  opacity: 0.65;
 }
 
 .pet-delete-btn:hover {
@@ -363,7 +363,7 @@
 }
 
 .pet-card:hover .pet-delete-btn {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .pet-info h4 {

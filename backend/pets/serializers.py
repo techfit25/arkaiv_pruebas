@@ -139,18 +139,34 @@ class PetSerializer(serializers.ModelSerializer):
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
         try:
-            if obj.photo:
-                # Verificar si el campo ImageField tiene un archivo subido
-                # obj.photo.name verifica si hay un archivo (no está vacío)
-                if hasattr(obj.photo, 'name') and obj.photo.name:
+            # Verificar si el objeto tiene el atributo photo
+            if not hasattr(obj, 'photo'):
+                return None
+            
+            photo_field = obj.photo
+            
+            # Si photo es None o está vacío, devolver None
+            if not photo_field:
+                return None
+            
+            # Verificar si tiene el atributo 'name' (indica que es un ImageField con archivo)
+            if hasattr(photo_field, 'name'):
+                # Si name está vacío, no hay archivo
+                if not photo_field.name:
+                    return None
+                
+                # Intentar obtener la URL
+                try:
+                    photo_url = photo_field.url
                     request = self.context.get('request')
                     if request:
-                        return request.build_absolute_uri(obj.photo.url)
-                    return obj.photo.url
-        except (ValueError, AttributeError, TypeError):
-            # Si hay un error accediendo a la foto, devolver None
-            pass
-        return None
+                        return request.build_absolute_uri(photo_url)
+                    return photo_url
+                except (ValueError, AttributeError):
+                    return None
+        except Exception:
+            # Capturar cualquier otro error y devolver None
+            return None
     
     def get_upcoming_reminders(self, obj):
         return obj.get_upcoming_reminders()
@@ -201,18 +217,34 @@ class PetListSerializer(serializers.ModelSerializer):
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
         try:
-            if obj.photo:
-                # Verificar si el campo ImageField tiene un archivo subido
-                # obj.photo.name verifica si hay un archivo (no está vacío)
-                if hasattr(obj.photo, 'name') and obj.photo.name:
+            # Verificar si el objeto tiene el atributo photo
+            if not hasattr(obj, 'photo'):
+                return None
+            
+            photo_field = obj.photo
+            
+            # Si photo es None o está vacío, devolver None
+            if not photo_field:
+                return None
+            
+            # Verificar si tiene el atributo 'name' (indica que es un ImageField con archivo)
+            if hasattr(photo_field, 'name'):
+                # Si name está vacío, no hay archivo
+                if not photo_field.name:
+                    return None
+                
+                # Intentar obtener la URL
+                try:
+                    photo_url = photo_field.url
                     request = self.context.get('request')
                     if request:
-                        return request.build_absolute_uri(obj.photo.url)
-                    return obj.photo.url
-        except (ValueError, AttributeError, TypeError):
-            # Si hay un error accediendo a la foto, devolver None
-            pass
-        return None
+                        return request.build_absolute_uri(photo_url)
+                    return photo_url
+                except (ValueError, AttributeError):
+                    return None
+        except Exception:
+            # Capturar cualquier otro error y devolver None
+            return None
     
     def get_last_visit(self, obj):
         last_record = obj.health_records.order_by('-date').first()

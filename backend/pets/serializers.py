@@ -139,12 +139,15 @@ class PetSerializer(serializers.ModelSerializer):
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
         try:
-            if obj.photo and obj.photo.name:
-                request = self.context.get('request')
-                if request:
-                    return request.build_absolute_uri(obj.photo.url)
-                return obj.photo.url
-        except (ValueError, AttributeError):
+            if obj.photo:
+                # Verificar si el campo ImageField tiene un archivo subido
+                # obj.photo.name verifica si hay un archivo (no está vacío)
+                if hasattr(obj.photo, 'name') and obj.photo.name:
+                    request = self.context.get('request')
+                    if request:
+                        return request.build_absolute_uri(obj.photo.url)
+                    return obj.photo.url
+        except (ValueError, AttributeError, TypeError):
             # Si hay un error accediendo a la foto, devolver None
             pass
         return None
@@ -198,12 +201,15 @@ class PetListSerializer(serializers.ModelSerializer):
     def get_photo_url(self, obj):
         """Devuelve la URL completa de la foto si existe"""
         try:
-            if obj.photo and obj.photo.name:
-                request = self.context.get('request')
-                if request:
-                    return request.build_absolute_uri(obj.photo.url)
-                return obj.photo.url
-        except (ValueError, AttributeError):
+            if obj.photo:
+                # Verificar si el campo ImageField tiene un archivo subido
+                # obj.photo.name verifica si hay un archivo (no está vacío)
+                if hasattr(obj.photo, 'name') and obj.photo.name:
+                    request = self.context.get('request')
+                    if request:
+                        return request.build_absolute_uri(obj.photo.url)
+                    return obj.photo.url
+        except (ValueError, AttributeError, TypeError):
             # Si hay un error accediendo a la foto, devolver None
             pass
         return None

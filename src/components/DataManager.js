@@ -92,30 +92,18 @@ const DataProvider = ({ children }) => {
     console.log('🐾 Iniciando registro de mascota:', petData);
     
     try {
-      // Obtener datos del usuario autenticado
-      const savedUser = localStorage.getItem('user');
-      let userId = 1; // Fallback
-      
-      if (savedUser) {
-        try {
-          const user = JSON.parse(savedUser);
-          userId = user.id;
-          console.log('👤 Usuario autenticado ID:', userId);
-        } catch (error) {
-          console.error('❌ Error parsing user data:', error);
-        }
-      }
-
       // Preparar datos para el backend
+      // NOTA: No enviamos 'owner' porque el backend lo asigna automáticamente desde el usuario autenticado
       const backendData = {
         name: petData.name,
         species: petData.species,
         breed: petData.breed || '',
+        birth_date: petData.birth_date || null,
         gender: petData.gender,
         weight: parseFloat(petData.weight) || 0,
         has_chip: !!petData.chip_number,
         chip_number: petData.chip_number || '',
-        owner: userId
+        blood_type: petData.blood_type || null
       };
 
       console.log('📤 Datos a enviar al backend:', backendData);
@@ -174,7 +162,8 @@ const DataProvider = ({ children }) => {
         gender: petData.gender,
         weight: parseFloat(petData.weight) || 0,
         has_chip: !!petData.chip_number,
-        chip_number: petData.chip_number || ''
+        chip_number: petData.chip_number || '',
+        blood_type: petData.blood_type || null
       };
 
       const token = localStorage.getItem('jwtToken');

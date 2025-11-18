@@ -133,6 +133,7 @@ class PetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pet
         fields = '__all__'
+        read_only_fields = ['owner']  # El owner se asigna automáticamente en perform_create
     
     def get_upcoming_reminders(self, obj):
         return obj.get_upcoming_reminders()

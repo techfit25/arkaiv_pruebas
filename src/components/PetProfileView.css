@@ -90,6 +90,8 @@
   opacity: 0.05;
   transform: rotate(-15deg);
   animation: floatIcon 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
 }
 
 @keyframes floatIcon {

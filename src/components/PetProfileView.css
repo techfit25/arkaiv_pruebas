@@ -2,6 +2,22 @@
   min-height: 100vh;
   background: var(--bg-main);
   padding: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.pet-profile-view::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 15% 25%, rgba(212, 175, 122, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(27, 58, 82, 0.04) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .profile-header {
@@ -52,13 +68,33 @@
 .pet-info-card {
   max-width: 1200px;
   margin: 0 auto 30px;
-  background: white;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(239, 228, 209, 0.1) 100%);
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 40px;
   display: flex;
   gap: 40px;
   align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(212, 175, 122, 0.2);
+}
+
+.pet-info-card::before {
+  content: '🐾';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 60px;
+  opacity: 0.05;
+  transform: rotate(-15deg);
+  animation: floatIcon 4s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: rotate(-15deg) translateY(0); }
+  50% { transform: rotate(-10deg) translateY(-10px); }
 }
 
 .pet-photo-large {
@@ -193,10 +229,19 @@
 }
 
 .section {
-  background: white;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 247, 245, 0.98) 100%);
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
   padding: 32px;
   box-shadow: var(--shadow-md);
+  position: relative;
+  border: 1px solid rgba(212, 175, 122, 0.15);
+  transition: var(--transition);
+}
+
+.section:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
 }
 
 .section h3 {

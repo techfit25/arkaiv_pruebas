@@ -1,9 +1,133 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import User
 from .models import (
     Pet, HealthRecord, EmergencyContact, Allergy, FeedingInfo, 
     Alert, VaccineRecord, DewormingRecord, AlternativeTreatment,
-    EmergencyVeterinary, EmergencyTransport, PetInsurance
+    EmergencyVeterinary, EmergencyTransport, PetInsurance,
+    UserProfile, DaycareAssignment, DaycareService, DaycareReservation, DaycareCapacity
 )
+
+
+# =============================================
+# PERFIL DE USUARIO (INLINE EN USER)
+# =============================================
+
+class UserProfileInline(admin.StackedInline):
+    model = UserProfile
+    can_delete = False
+    verbose_name = 'Perfil'
+    verbose_name_plural = 'Perfil'
+    fk_name = 'user'
+    fields = ('role', 'phone', 'address', 'business_name', 'business_phone', 'is_active')
+
+
+class UserAdmin(BaseUserAdmin):
+    inlines = (UserProfileInline,)
+    list_display = ('username', 'email', 'first_name', 'last_name', 'get_role', 'is_staff', 'is_active')
+    list_filter = BaseUserAdmin.list_filter + ('profile__role',)
+    
+    def get_role(self, obj):
+        if hasattr(obj, 'profile'):
+            return obj.profile.get_role_display()
+        return '-'
+    get_role.short_description = 'Rol'
+    get_role.admin_order_field = 'profile__role'
+    
+    def get_inline_instances(self, request, obj=None):
+        if not obj:
+            return []
+        return super().get_inline_instances(request, obj)
+
+
+# Re-register UserAdmin
+admin.site.unregister(User)
+admin.site.register(User, UserAdmin)
+
+
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = ['user', 'role', 'phone', 'business_name', 'is_active', 'created_at']
+    list_filter = ['role', 'is_active', 'created_at']
+    search_fields = ['user__username', 'user__email', 'phone', 'business_name']
+    list_editable = ['role', 'is_active']
+    readonly_fields = ['created_at', 'updated_at']
+    fieldsets = (
+        ('Usuario', {
+            'fields': ('user', 'role', 'is_active')
+        }),
+        ('Información Personal', {
+            'fields': ('phone', 'address')
+        }),
+        ('Información de Negocio (Guardería/Veterinaria)', {
+            'fields': ('business_name', 'business_address', 'business_phone', 
+                      'business_email', 'business_description', 'business_logo', 'opening_hours'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+# =============================================
+# GUARDERÍA - MODELOS
+# =============================================
+
+@admin.register(DaycareAssignment)
+class DaycareAssignmentAdmin(admin.ModelAdmin):
+    list_display = ['pet', 'daycare', 'status', 'start_date', 'end_date', 'created_at']
+    list_filter = ['status', 'start_date', 'created_at']
+    search_fields = ['pet__name', 'daycare__username', 'daycare__profile__business_name']
+    list_editable = ['status']
+    readonly_fields = ['created_at', 'updated_at']
+    raw_id_fields = ['pet', 'daycare']
+
+
+@admin.register(DaycareService)
+class DaycareServiceAdmin(admin.ModelAdmin):
+    list_display = ['name', 'daycare', 'service_type', 'price', 'is_active']
+    list_filter = ['service_type', 'is_active', 'created_at']
+    search_fields = ['name', 'daycare__username', 'daycare__profile__business_name']
+    list_editable = ['price', 'is_active']
+    raw_id_fields = ['daycare']
+
+
+@admin.register(DaycareReservation)
+class DaycareReservationAdmin(admin.ModelAdmin):
+    list_display = ['pet', 'daycare', 'start_date', 'end_date', 'status', 'total_price', 'created_at']
+    list_filter = ['status', 'start_date', 'created_at']
+    search_fields = ['pet__name', 'daycare__username', 'owner__username']
+    list_editable = ['status']
+    readonly_fields = ['created_at', 'updated_at']
+    raw_id_fields = ['pet', 'daycare', 'owner', 'service']
+    fieldsets = (
+        ('Reserva', {
+            'fields': ('pet', 'owner', 'daycare', 'service')
+        }),
+        ('Fechas', {
+            'fields': ('start_date', 'end_date', 'start_time', 'end_time')
+        }),
+        ('Estado y Precio', {
+            'fields': ('status', 'total_price', 'created_by')
+        }),
+        ('Notas', {
+            'fields': ('notes',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+@admin.register(DaycareCapacity)
+class DaycareCapacityAdmin(admin.ModelAdmin):
+    list_display = ['daycare', 'max_capacity', 'accepts_dogs', 'accepts_cats', 'accepts_other']
+    list_filter = ['accepts_dogs', 'accepts_cats', 'accepts_other']
+    search_fields = ['daycare__username', 'daycare__profile__business_name']
+    raw_id_fields = ['daycare']
 
 
 @admin.register(Pet)

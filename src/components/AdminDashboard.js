@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getAdminDashboard, getAdminUsers, updateAdminUser, createAdminUser } from '../services/adminService';
-import { API_BASE_URL } from '../constant';
+import { getAdminDashboard, getAdminUsers, updateAdminUser, createAdminUser, getAdminPets } from '../services/adminService';
 import './AdminDashboard.css';
 
 const AdminDashboard = ({ user, onLogout }) => {
@@ -42,28 +41,12 @@ const AdminDashboard = ({ user, onLogout }) => {
     try {
       const [usersData, petsData] = await Promise.all([
         getAdminUsers({}),
-        fetchPets()
+        getAdminPets({})
       ]);
       setUsers(usersData.users || []);
-      setPets(petsData || []);
+      setPets(petsData.pets || []);
     } catch (err) {
       console.error('Error loading data:', err);
-    }
-  };
-
-  const fetchPets = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE_URL}/admin/pets/`, {
-        headers: { 'Authorization': `Token ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        return data.pets || [];
-      }
-      return [];
-    } catch {
-      return [];
     }
   };
 

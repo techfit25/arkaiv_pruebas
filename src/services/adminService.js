@@ -82,3 +82,19 @@ export const getAdminReminders = async (days = 30) => {
     }
     return response.json();
 };
+
+// Lista de mascotas (admin)
+export const getAdminPets = async (filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.species) params.append('species', filters.species);
+    if (filters.search) params.append('search', filters.search);
+    if (filters.status) params.append('status', filters.status);
+    
+    const url = `/admin/pets/${params.toString() ? '?' + params.toString() : ''}`;
+    const response = await authenticatedFetch(url);
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Error al obtener mascotas');
+    }
+    return response.json();
+};

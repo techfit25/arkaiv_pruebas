@@ -144,11 +144,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Configuración para servir React
 REACT_APP_DIR = BASE_DIR.parent / 'build'
 
-# Solo en desarrollo usar la carpeta static local
-if DEBUG:
-    STATICFILES_DIRS = [
-        BASE_DIR.parent / 'build' / 'static',  # Archivos del build de React
-    ]
+# Solo en desarrollo usar la carpeta static local si existe
+STATICFILES_DIRS = []
+_react_static_dir = BASE_DIR.parent / 'build' / 'static'
+if _react_static_dir.exists():
+    STATICFILES_DIRS.append(_react_static_dir)
 
 # Configuración de Cloudinary para almacenamiento de archivos
 CLOUDINARY_STORAGE = {

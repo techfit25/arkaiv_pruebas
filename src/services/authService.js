@@ -8,7 +8,7 @@ export const login = async (email, password) => {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                username: email, // Django acepta email como username
+                username: email,
                 password: password
             }),
         });
@@ -21,9 +21,9 @@ export const login = async (email, password) => {
         const data = await response.json();
         
         if (data.token) {
-            // Guardar el token y datos del usuario
             localStorage.setItem('jwtToken', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('userRole', data.user.role || 'owner');
             return data.user;
         }
       
@@ -41,11 +41,20 @@ export const register = async (userData) => {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                username: userData.email, // Usar email como username
+                username: userData.email,
                 email: userData.email,
                 password: userData.password,
                 first_name: userData.firstName,
                 last_name: userData.lastName || '',
+                role: userData.role || 'owner',
+                phone: userData.phone || '',
+                // Datos de negocio para daycare/vet
+                business_name: userData.businessName || '',
+                business_address: userData.businessAddress || '',
+                business_phone: userData.businessPhone || '',
+                business_email: userData.businessEmail || '',
+                business_description: userData.businessDescription || '',
+                opening_hours: userData.openingHours || '',
             }),
         });
 
@@ -57,9 +66,9 @@ export const register = async (userData) => {
         const data = await response.json();
         
         if (data.token) {
-            // Guardar el token y datos del usuario
             localStorage.setItem('jwtToken', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('userRole', data.user.role || 'owner');
             return data.user;
         }
       
@@ -69,41 +78,68 @@ export const register = async (userData) => {
     }
 }
 
-// Función para obtener el token almacenado
 export const getToken = () => {
     return localStorage.getItem('jwtToken');
 };
 
-// Función para verificar si el usuario está autenticado
+export const getUserRole = () => {
+    return localStorage.getItem('userRole') || 'owner';
+};
+
 export const isAuthenticated = () => {
     const token = getToken();
     return !!token;
 };
 
-// Función para cerrar sesión
-export const logout = () => {
-    localStorage.removeItem('jwtToken');
-    //localStorage.removeItem('user');
+export const isAdmin = () => {
+    return getUserRole() === 'admin';
 };
 
-// Función para hacer peticiones autenticadas
+export const isDaycare = () => {
+    return getUserRole() === 'daycare';
+};
+
+export const isVet = () => {
+    return getUserRole() === 'vet';
+};
+
+export const isOwner = () => {
+    return getUserRole() === 'owner';
+};
+
+export const logout = () => {
+    localStorage.removeItem('jwtToken');
+    localStorage.removeItem('user');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userType');
+};
+
 export const authenticatedFetch = async (url, options = {}) => {
     const token = getToken();
     
-    const defaultOptions = {
-        headers: {
+    const defaultHeaders = {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-        },
-        ...options,
+        'Authorization': `Token ${token}`,
     };
 
-    const response = await fetch(`${API_BASE_URL}${url}`, defaultOptions);
+    // Si es FormData, no incluir Content-Type
+    if (options.body instanceof FormData) {
+        delete defaultHeaders['Content-Type'];
+    }
+
+    const finalOptions = {
+        ...options,
+        headers: {
+            ...defaultHeaders,
+            ...options.headers,
+        },
+    };
+
+    const response = await fetch(`${API_BASE_URL}${url}`, finalOptions);
     
-    // Si el token expiró, redirigir al login
     if (response.status === 401) {
         logout();
-        window.location.href = '/login';
+        window.location.href = '/';
         throw new Error('Token expirado');
     }
 

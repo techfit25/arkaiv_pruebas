@@ -5,12 +5,12 @@ class DebugAuthMiddleware:
     def __call__(self, request):
         # Log headers
         auth_header = request.headers.get('Authorization', 'No Authorization header')
-        print(f"🔍 DEBUG - Authorization header: {auth_header}")
-        print(f"🔍 DEBUG - User before: {request.user}")
+        print(f"[DEBUG] Authorization header: {auth_header}")
+        print(f"[DEBUG] User before: {request.user}")
         
         response = self.get_response(request)
         
-        print(f"🔍 DEBUG - User after: {request.user}")
+        print(f"[DEBUG] User after: {request.user}")
         
         return response
 

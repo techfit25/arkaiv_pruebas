@@ -8,6 +8,7 @@ import AddDewormingModal from './AddDewormingModal';
 import AddHealthRecordModal from './AddHealthRecordModal';
 import AddEmergencyContactModal from './AddEmergencyContactModal';
 import EmergencyQRModal from './EmergencyQRModal';
+import AssignDaycareModal from './AssignDaycareModal';
 import { useData } from './DataManager';
 import { API_BASE_URL } from '../constant';
 
@@ -21,6 +22,7 @@ const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
   const [showHealthRecordModal, setShowHealthRecordModal] = useState(false);
   const [showEmergencyContactModal, setShowEmergencyContactModal] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
+  const [showDaycareModal, setShowDaycareModal] = useState(false);
   const [pet, setPet] = useState(initialPet);
   
   const { addVeterinarian, addFeedingInfo, addAllergy, addVaccineRecord, addDewormingRecord, addHealthRecord, addEmergencyContact } = useData();
@@ -339,25 +341,69 @@ const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
         </div>
       </div>
 
+      {/* Acciones Rápidas */}
+      <div className="quick-actions">
+        <button className="quick-action-btn" onClick={() => setShowQRModal(true)}>
+          <span className="action-icon">🔲</span>
+          <span className="action-label">QR Emergencia</span>
+        </button>
+        <button className="quick-action-btn" onClick={() => setShowDaycareModal(true)}>
+          <span className="action-icon">🏠</span>
+          <span className="action-label">Guardería</span>
+        </button>
+        <button className="quick-action-btn" onClick={() => onEdit(pet)}>
+          <span className="action-icon">✏️</span>
+          <span className="action-label">Editar</span>
+        </button>
+      </div>
+
+      {/* Guarderías Asignadas */}
+      {pet.daycare_assignments && pet.daycare_assignments.length > 0 && (
+        <div className="daycare-assignments-banner">
+          <div className="banner-header">
+            <span className="banner-icon">🏠</span>
+            <span className="banner-title">En Guardería</span>
+          </div>
+          <div className="assignments-list">
+            {pet.daycare_assignments.map((assignment, idx) => (
+              <div key={idx} className="assignment-item">
+                <span className="daycare-name">{assignment.daycare_name}</span>
+                {assignment.daycare_phone && (
+                  <a href={`tel:${assignment.daycare_phone}`} className="daycare-phone">
+                    📞 {assignment.daycare_phone}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Tabs */}
       <div className="profile-tabs">
         <button
           className={`tab ${activeTab === 'info' ? 'active' : ''}`}
           onClick={() => setActiveTab('info')}
         >
-          📋 Información General
+          📋 Info
         </button>
         <button
           className={`tab ${activeTab === 'medical' ? 'active' : ''}`}
           onClick={() => setActiveTab('medical')}
         >
-          💉 Historial Médico
+          💉 Historial
         </button>
         <button
           className={`tab ${activeTab === 'emergency' ? 'active' : ''}`}
           onClick={() => setActiveTab('emergency')}
         >
           🚨 Emergencia
+        </button>
+        <button
+          className={`tab ${activeTab === 'daycare' ? 'active' : ''}`}
+          onClick={() => setActiveTab('daycare')}
+        >
+          🏠 Guardería
         </button>
       </div>
 
@@ -676,7 +722,118 @@ const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
                 <button className="btn-primary btn-large" onClick={() => setShowQRModal(true)}>
                   🔲 Generar QR de Emergencia
                 </button>
+                <button className="btn-secondary btn-large" onClick={() => setShowDaycareModal(true)}>
+                  🏠 Asignar a Guardería
+                </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'daycare' && (
+          <div className="daycare-tab">
+            {/* Guarderías asignadas */}
+            <div className="section">
+              <h3>🏠 Guarderías Asignadas</h3>
+              {pet.daycare_assignments && pet.daycare_assignments.length > 0 ? (
+                <div className="data-list">
+                  {pet.daycare_assignments.map((assignment, index) => (
+                    <div key={index} className="data-item daycare-assignment">
+                      <div className="data-item-header">
+                        <strong>{assignment.daycare_name}</strong>
+                        <span className={`badge ${assignment.status}`}>{assignment.status === 'active' ? 'Activo' : 'Pendiente'}</span>
+                      </div>
+                      {assignment.daycare_phone && <p>📞 {assignment.daycare_phone}</p>}
+                      {assignment.daycare_address && <p>📍 {assignment.daycare_address}</p>}
+                      <p className="dates">Desde: {assignment.start_date}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <p>No hay guarderías asignadas</p>
+                  <button className="btn-primary" onClick={() => setShowDaycareModal(true)}>
+                    🏠 Asignar a Guardería
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Resumen de Visitas */}
+            {pet.daycare_visits && pet.daycare_visits.summary && (
+              <div className="section visits-summary-section">
+                <h3>📊 Resumen de Visitas</h3>
+                <div className="visits-stats-grid">
+                  <div className="visit-stat">
+                    <span className="stat-number">{pet.daycare_visits.summary.total_visits}</span>
+                    <span className="stat-label">Total Reservas</span>
+                  </div>
+                  <div className="visit-stat">
+                    <span className="stat-number">{pet.daycare_visits.summary.completed_visits}</span>
+                    <span className="stat-label">Completadas</span>
+                  </div>
+                  <div className="visit-stat">
+                    <span className="stat-number">{pet.daycare_visits.summary.total_days}</span>
+                    <span className="stat-label">Días Totales</span>
+                  </div>
+                  <div className="visit-stat highlight">
+                    <span className="stat-number">${pet.daycare_visits.summary.total_spent}</span>
+                    <span className="stat-label">Total Gastado</span>
+                  </div>
+                </div>
+                {pet.daycare_visits.summary.first_visit && (
+                  <p className="visits-dates">
+                    Primera visita: <strong>{pet.daycare_visits.summary.first_visit}</strong> | 
+                    Última visita: <strong>{pet.daycare_visits.summary.last_visit}</strong>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Historial de Visitas */}
+            <div className="section">
+              <h3>📅 Historial de Visitas</h3>
+              {pet.daycare_visits && pet.daycare_visits.history && pet.daycare_visits.history.length > 0 ? (
+                <div className="visits-list">
+                  {pet.daycare_visits.history.map((visit, idx) => (
+                    <div key={visit.id || idx} className={`visit-item ${visit.status}`}>
+                      <div className="visit-header">
+                        <div className="visit-dates">
+                          <span className="visit-date-range">
+                            {visit.start_date} → {visit.end_date}
+                          </span>
+                          <span className="visit-days">{visit.days} día{visit.days > 1 ? 's' : ''}</span>
+                        </div>
+                        <span 
+                          className="visit-status-badge"
+                          style={{ 
+                            backgroundColor: visit.status === 'completed' ? '#22c55e' : 
+                                           visit.status === 'confirmed' ? '#3b82f6' : 
+                                           visit.status === 'pending' ? '#f59e0b' : '#ef4444'
+                          }}
+                        >
+                          {visit.status_display}
+                        </span>
+                      </div>
+                      <div className="visit-details">
+                        <div className="visit-info">
+                          <span className="visit-daycare">🏠 {visit.daycare_name}</span>
+                          <span className="visit-service">{visit.service_name}</span>
+                        </div>
+                        <span className="visit-price">${visit.total_price.toFixed(2)}</span>
+                      </div>
+                      {visit.notes && (
+                        <p className="visit-notes">{visit.notes}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <p>No hay visitas registradas aún</p>
+                  <p className="hint">Las visitas aparecerán aquí cuando la guardería cree reservas para {pet.name}</p>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -743,6 +900,14 @@ const PetProfileView = ({ pet: initialPet, onBack, onEdit }) => {
         <EmergencyQRModal
           pet={pet}
           onClose={() => setShowQRModal(false)}
+        />
+      )}
+
+      {showDaycareModal && (
+        <AssignDaycareModal
+          pet={pet}
+          onClose={() => setShowDaycareModal(false)}
+          onSuccess={reloadPetData}
         />
       )}
     </div>

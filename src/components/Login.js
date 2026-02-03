@@ -16,18 +16,19 @@ const Login = ({ onLogin }) => {
 
     try {
       if (isLogin) {
-        // Login
+        // Login - El rol viene del backend
         const userData = await login(fields.get('email'), fields.get('password'));
-        onLogin(userData, userType);
+        onLogin(userData);
       } else {
-        // Registro
+        // Registro - Enviar el rol seleccionado
         const userData = await register({
           email: fields.get('email'),
           password: fields.get('password'),
           firstName: fields.get('firstName'),
-          lastName: fields.get('lastName')
+          lastName: fields.get('lastName'),
+          role: userType
         });
-        onLogin(userData, userType);
+        onLogin(userData);
       }
     } catch (err) {
       setError(err.message);
@@ -62,11 +63,11 @@ const Login = ({ onLogin }) => {
                {error && <div className="error-message">{error}</div>}
               <form onSubmit={handleSubmit} className="login-form">
                 <div className="form-group">
-                  <label>Email</label>
+                  <label>Usuario o Email</label>
                   <input 
-                    type="email" 
+                    type="text" 
                     name='email'
-                    placeholder="tu@email.com" 
+                    placeholder="usuario o tu@email.com" 
                     required 
                     className="form-input"
                   />
@@ -83,27 +84,7 @@ const Login = ({ onLogin }) => {
                   />
                 </div>
 
-                <div className="user-type-selector">
-                  <label>Acceso como:</label>
-                  <div className="type-buttons">
-                    <button
-                      type="button"
-                      className={`type-btn ${userType === 'owner' ? 'active' : ''}`}
-                      onClick={() => setUserType('owner')}
-                    >
-                      🐕 Dueño de Mascota
-                    </button>
-                    <button
-                      type="button"
-                      className={`type-btn ${userType === 'veterinarian' ? 'active' : ''}`}
-                      onClick={() => setUserType('veterinarian')}
-                    >
-                      👨‍⚕️ Veterinario
-                    </button>
-                  </div>
-                </div>
-
-                <button type="submit" className="btn-primary login-btn">
+                <button type="submit" className="btn-primary login-btn" disabled={loading}>
                   {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
                 </button>
               </form>
@@ -115,20 +96,14 @@ const Login = ({ onLogin }) => {
                     className="btn-secondary"
                     onClick={() => handleRegister('owner')}
                   >
-                    Registrarse como Dueño
-                  </button>
-                  <button 
-                    className="btn-secondary"
-                    onClick={() => handleRegister('veterinarian')}
-                  >
-                    Registrarse como Veterinario
+                    Registrarse
                   </button>
                 </div>
               </div>
             </>
           ) : (
             <>
-              <h2>🆕 Registro de {userType === 'owner' ? 'Dueño' : 'Veterinario'} 🆕</h2>
+              <h2>Registro de {userType === 'owner' ? 'Dueño' : 'Veterinario'}</h2>
               <p className="login-subtitle">
                 {userType === 'owner' 
                   ? 'Únete para proteger la salud de tus mascotas' 

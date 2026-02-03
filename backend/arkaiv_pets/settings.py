@@ -36,9 +36,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Agregar debug middleware solo en desarrollo
-if DEBUG:
-    MIDDLEWARE.insert(7, 'arkaiv_pets.middleware.DebugAuthMiddleware')
+# Middleware de debug desactivado para evitar ruido en la consola
+# if DEBUG:
+#     MIDDLEWARE.insert(7, 'arkaiv_pets.middleware.DebugAuthMiddleware')
 
 ROOT_URLCONF = 'arkaiv_pets.urls'
 
@@ -147,7 +147,7 @@ REACT_APP_DIR = BASE_DIR.parent / 'build'
 # Solo en desarrollo usar la carpeta static local
 if DEBUG:
     STATICFILES_DIRS = [
-        BASE_DIR / 'static',
+        BASE_DIR.parent / 'build' / 'static',  # Archivos del build de React
     ]
 
 # Configuración de Cloudinary para almacenamiento de archivos
@@ -172,15 +172,15 @@ try:
         )
         # Usar Cloudinary para archivos multimedia
         DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-        print('✅ Cloudinary configurado correctamente')
+        print('[OK] Cloudinary configurado correctamente')
     else:
         # Desarrollo local - usar sistema de archivos local
         DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
-        print('ℹ️  Usando almacenamiento local (desarrollo)')
+        print('[INFO] Usando almacenamiento local (desarrollo)')
 except ImportError:
     # Si cloudinary no está instalado, usar almacenamiento local
     DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
-    print('⚠️  Cloudinary no instalado - usando almacenamiento local')
+    print('[WARN] Cloudinary no instalado - usando almacenamiento local')
 
 # Configuración de archivos multimedia (uploads)
 MEDIA_URL = '/media/'

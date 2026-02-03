@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { getAdminDashboard, getAdminUsers, updateAdminUser, createAdminUser } from '../services/adminService';
+import { API_BASE_URL } from '../constant';
 import './AdminDashboard.css';
 
 const AdminDashboard = ({ user, onLogout }) => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [dashboard, setDashboard] = useState(null);
   const [users, setUsers] = useState([]);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({ role: '', search: '' });
+  const [petFilters, setPetFilters] = useState({ species: '', search: '', hasOwner: '' });
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [expandedCard, setExpandedCard] = useState(null);
 
   useEffect(() => {
     loadDashboard();
+    loadAllData();
   }, []);
 
   useEffect(() => {
@@ -34,6 +38,35 @@ const AdminDashboard = ({ user, onLogout }) => {
     }
   };
 
+  const loadAllData = async () => {
+    try {
+      const [usersData, petsData] = await Promise.all([
+        getAdminUsers({}),
+        fetchPets()
+      ]);
+      setUsers(usersData.users || []);
+      setPets(petsData || []);
+    } catch (err) {
+      console.error('Error loading data:', err);
+    }
+  };
+
+  const fetchPets = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/admin/pets/`, {
+        headers: { 'Authorization': `Token ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        return data.pets || [];
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  };
+
   const loadUsers = async () => {
     try {
       setLoading(true);
@@ -50,6 +83,7 @@ const AdminDashboard = ({ user, onLogout }) => {
     try {
       await updateAdminUser(userId, { is_active: !currentStatus });
       loadUsers();
+      loadAllData();
     } catch (err) {
       alert('Error: ' + err.message);
     }
@@ -59,6 +93,7 @@ const AdminDashboard = ({ user, onLogout }) => {
     try {
       await updateAdminUser(userId, { role: newRole });
       loadUsers();
+      loadAllData();
     } catch (err) {
       alert('Error: ' + err.message);
     }
@@ -83,101 +118,300 @@ const AdminDashboard = ({ user, onLogout }) => {
     }
   };
 
+  const getSpeciesLabel = (species) => {
+    switch (species) {
+      case 'dog': return 'Perro';
+      case 'cat': return 'Gato';
+      case 'bird': return 'Ave';
+      case 'rabbit': return 'Conejo';
+      default: return 'Otro';
+    }
+  };
+
+  // Filtrar mascotas
+  const filteredPets = pets.filter(pet => {
+    const matchesSpecies = !petFilters.species || pet.species === petFilters.species;
+    const matchesSearch = !petFilters.search || 
+      pet.name?.toLowerCase().includes(petFilters.search.toLowerCase()) ||
+      pet.breed?.toLowerCase().includes(petFilters.search.toLowerCase()) ||
+      pet.owner_name?.toLowerCase().includes(petFilters.search.toLowerCase());
+    return matchesSpecies && matchesSearch;
+  });
+
+  // Usuarios sin mascotas
+  const usersWithoutPets = users.filter(u => !u.pets_count || u.pets_count === 0);
+
   const renderDashboard = () => (
     <div className="admin-dashboard-content">
       <h2>📊 Panel de Control</h2>
       
       {dashboard && (
-        <div className="stats-grid">
-          {/* Usuarios */}
-          <div className="stat-card primary">
-            <div className="stat-icon">👥</div>
-            <div className="stat-info">
-              <span className="stat-number">{dashboard.users.total}</span>
-              <span className="stat-label">Usuarios Totales</span>
+        <>
+          {/* Stats Grid con Cards Expandibles */}
+          <div className="stats-grid">
+            {/* Usuarios */}
+            <div 
+              className={`stat-card primary clickable ${expandedCard === 'users' ? 'expanded' : ''}`}
+              onClick={() => setExpandedCard(expandedCard === 'users' ? null : 'users')}
+            >
+              <div className="stat-header">
+                <div className="stat-icon">👥</div>
+                <div className="stat-info">
+                  <span className="stat-number">{dashboard.users.total}</span>
+                  <span className="stat-label">Usuarios Totales</span>
+                </div>
+                <span className="expand-icon">{expandedCard === 'users' ? '▼' : '▶'}</span>
+              </div>
+              <div className="stat-details">
+                <span>🆕 {dashboard.users.new_last_30_days} nuevos (30d)</span>
+                <span>✅ {dashboard.users.active} activos</span>
+                <span>⚠️ {usersWithoutPets.length} sin mascotas</span>
+              </div>
             </div>
-            <div className="stat-details">
-              <span>🆕 {dashboard.users.new_last_30_days} nuevos (30d)</span>
-              <span>✅ {dashboard.users.active} activos</span>
+
+            {/* Mascotas */}
+            <div 
+              className={`stat-card secondary clickable ${expandedCard === 'pets' ? 'expanded' : ''}`}
+              onClick={() => setExpandedCard(expandedCard === 'pets' ? null : 'pets')}
+            >
+              <div className="stat-header">
+                <div className="stat-icon">🐾</div>
+                <div className="stat-info">
+                  <span className="stat-number">{dashboard.pets.total}</span>
+                  <span className="stat-label">Mascotas Registradas</span>
+                </div>
+                <span className="expand-icon">{expandedCard === 'pets' ? '▼' : '▶'}</span>
+              </div>
+              <div className="stat-details">
+                <span>🐕 {dashboard.pets.by_species?.dog || 0} perros</span>
+                <span>🐱 {dashboard.pets.by_species?.cat || 0} gatos</span>
+                <span>🐰 {dashboard.pets.by_species?.other || 0} otros</span>
+              </div>
+            </div>
+
+            {/* Salud */}
+            <div className="stat-card accent">
+              <div className="stat-header">
+                <div className="stat-icon">💉</div>
+                <div className="stat-info">
+                  <span className="stat-number">{dashboard.health.total_records}</span>
+                  <span className="stat-label">Registros de Salud</span>
+                </div>
+              </div>
+              <div className="stat-details">
+                <span>💉 {dashboard.health.total_vaccines} vacunas</span>
+                <span>🪱 {dashboard.health.total_dewormings} desparasitaciones</span>
+              </div>
+            </div>
+
+            {/* Alertas */}
+            <div className="stat-card warning">
+              <div className="stat-header">
+                <div className="stat-icon">⚠️</div>
+                <div className="stat-info">
+                  <span className="stat-number">
+                    {dashboard.health.upcoming_vaccines_7d + dashboard.health.upcoming_dewormings_7d}
+                  </span>
+                  <span className="stat-label">Recordatorios (7 días)</span>
+                </div>
+              </div>
+              <div className="stat-details">
+                <span>💉 {dashboard.health.upcoming_vaccines_7d} vacunas</span>
+                <span>🪱 {dashboard.health.upcoming_dewormings_7d} desparasit.</span>
+              </div>
             </div>
           </div>
 
-          {/* Mascotas */}
-          <div className="stat-card secondary">
-            <div className="stat-icon">🐾</div>
-            <div className="stat-info">
-              <span className="stat-number">{dashboard.pets.total}</span>
-              <span className="stat-label">Mascotas Registradas</span>
+          {/* Panel Expandido de Usuarios */}
+          {expandedCard === 'users' && (
+            <div className="expanded-panel users-panel">
+              <div className="panel-header">
+                <h3>👥 Lista de Usuarios</h3>
+                <button className="btn-close" onClick={() => setExpandedCard(null)}>✕</button>
+              </div>
+              
+              <div className="users-quick-list">
+                {users.map(u => (
+                  <div 
+                    key={u.id} 
+                    className={`user-quick-item ${u.pets_count === 0 ? 'no-pets' : ''} ${!u.is_active ? 'inactive' : ''}`}
+                  >
+                    <div className="user-quick-avatar">
+                      {u.role === 'daycare' ? '🏠' : u.role === 'vet' ? '🏥' : u.role === 'admin' ? '👑' : '👤'}
+                    </div>
+                    <div className="user-quick-info">
+                      <span className="user-quick-name">{u.full_name || u.username}</span>
+                      <span className="user-quick-email">{u.email}</span>
+                    </div>
+                    <span className={`role-badge ${getRoleColor(u.role)}`}>
+                      {u.role_display}
+                    </span>
+                    <div className="user-quick-pets">
+                      {u.pets_count > 0 ? (
+                        <span className="pets-count">🐾 {u.pets_count}</span>
+                      ) : (
+                        <span className="no-pets-badge">⚠️ Sin mascotas</span>
+                      )}
+                    </div>
+                    <select
+                      value={u.role}
+                      onChange={(e) => { e.stopPropagation(); handleChangeRole(u.id, e.target.value); }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="role-select-mini"
+                    >
+                      <option value="owner">Dueño</option>
+                      <option value="daycare">Guardería</option>
+                      <option value="vet">Veterinaria</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="stat-details">
-              <span>🐕 {dashboard.pets.by_species?.dog || 0} perros</span>
-              <span>🐱 {dashboard.pets.by_species?.cat || 0} gatos</span>
+          )}
+
+          {/* Panel Expandido de Mascotas */}
+          {expandedCard === 'pets' && (
+            <div className="expanded-panel pets-panel">
+              <div className="panel-header">
+                <h3>🐾 Lista de Mascotas</h3>
+                <button className="btn-close" onClick={() => setExpandedCard(null)}>✕</button>
+              </div>
+              
+              {/* Filtros de mascotas */}
+              <div className="pets-filters">
+                <input
+                  type="text"
+                  placeholder="Buscar por nombre, raza o dueño..."
+                  value={petFilters.search}
+                  onChange={(e) => setPetFilters({...petFilters, search: e.target.value})}
+                  onClick={(e) => e.stopPropagation()}
+                  className="search-input"
+                />
+                <select
+                  value={petFilters.species}
+                  onChange={(e) => setPetFilters({...petFilters, species: e.target.value})}
+                  onClick={(e) => e.stopPropagation()}
+                  className="filter-select"
+                >
+                  <option value="">Todas las especies</option>
+                  <option value="dog">🐕 Perros</option>
+                  <option value="cat">🐱 Gatos</option>
+                  <option value="bird">🦜 Aves</option>
+                  <option value="rabbit">🐰 Conejos</option>
+                  <option value="other">🐾 Otros</option>
+                </select>
+              </div>
+
+              {/* Tabla de mascotas */}
+              <div className="pets-table-container">
+                <table className="pets-table">
+                  <thead>
+                    <tr>
+                      <th>Mascota</th>
+                      <th>Especie</th>
+                      <th>Raza</th>
+                      <th>Edad</th>
+                      <th>Dueño</th>
+                      <th>Estado</th>
+                      <th>Chip</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredPets.map(pet => (
+                      <tr key={pet.id}>
+                        <td>
+                          <div className="pet-cell">
+                            <span className="pet-emoji">{getSpeciesEmoji(pet.species)}</span>
+                            <span className="pet-name">{pet.name}</span>
+                          </div>
+                        </td>
+                        <td>{getSpeciesLabel(pet.species)}</td>
+                        <td>{pet.breed || '-'}</td>
+                        <td>{pet.age || '-'}</td>
+                        <td>
+                          <span className="owner-name">{pet.owner_name || 'Sin dueño'}</span>
+                        </td>
+                        <td>
+                          <span className={`status-pill ${pet.status || 'active'}`}>
+                            {pet.status === 'active' ? '✓ Activo' : pet.status === 'lost' ? '⚠️ Perdido' : '✓ Activo'}
+                          </span>
+                        </td>
+                        <td>
+                          {pet.has_chip ? (
+                            <span className="chip-yes">✓ Sí</span>
+                          ) : (
+                            <span className="chip-no">✗ No</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredPets.length === 0 && (
+                  <div className="no-results">No se encontraron mascotas con esos filtros</div>
+                )}
+              </div>
+              <div className="table-footer">
+                Mostrando {filteredPets.length} de {pets.length} mascotas
+              </div>
+            </div>
+          )}
+
+          {/* Distribución de usuarios por rol */}
+          <div className="section-card">
+            <h3>👥 Distribución por Rol</h3>
+            <div className="role-distribution">
+              <div className="role-item owner">
+                <span className="role-count">{dashboard.users.by_role?.owner || 0}</span>
+                <span className="role-name">Dueños</span>
+              </div>
+              <div className="role-item daycare">
+                <span className="role-count">{dashboard.users.by_role?.daycare || 0}</span>
+                <span className="role-name">Guarderías</span>
+              </div>
+              <div className="role-item vet">
+                <span className="role-count">{dashboard.users.by_role?.vet || 0}</span>
+                <span className="role-name">Veterinarias</span>
+              </div>
+              <div className="role-item admin">
+                <span className="role-count">{dashboard.users.by_role?.admin || 0}</span>
+                <span className="role-name">Admins</span>
+              </div>
             </div>
           </div>
 
-          {/* Salud */}
-          <div className="stat-card accent">
-            <div className="stat-icon">💉</div>
-            <div className="stat-info">
-              <span className="stat-number">{dashboard.health.total_records}</span>
-              <span className="stat-label">Registros de Salud</span>
+          {/* Usuarios sin mascotas - Destacado */}
+          {usersWithoutPets.length > 0 && (
+            <div className="section-card alert">
+              <h3>⚠️ Usuarios sin Mascotas ({usersWithoutPets.length})</h3>
+              <p className="alert-description">
+                Estos usuarios se registraron pero aún no han agregado ninguna mascota:
+              </p>
+              <div className="users-without-pets-grid">
+                {usersWithoutPets.slice(0, 10).map(u => (
+                  <div key={u.id} className="user-no-pet-card">
+                    <div className="user-avatar-small">
+                      {u.role === 'admin' ? '👑' : '👤'}
+                    </div>
+                    <div className="user-no-pet-info">
+                      <span className="name">{u.full_name || u.username}</span>
+                      <span className="email">{u.email}</span>
+                      <span className={`role-badge small ${getRoleColor(u.role)}`}>
+                        {u.role_display}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {usersWithoutPets.length > 10 && (
+                  <div className="more-users">
+                    +{usersWithoutPets.length - 10} más...
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="stat-details">
-              <span>💉 {dashboard.health.total_vaccines} vacunas</span>
-              <span>🪱 {dashboard.health.total_dewormings} desparasitaciones</span>
-            </div>
-          </div>
-
-          {/* Alertas */}
-          <div className="stat-card warning">
-            <div className="stat-icon">⚠️</div>
-            <div className="stat-info">
-              <span className="stat-number">
-                {dashboard.health.upcoming_vaccines_7d + dashboard.health.upcoming_dewormings_7d}
-              </span>
-              <span className="stat-label">Recordatorios (7 días)</span>
-            </div>
-            <div className="stat-details">
-              <span>💉 {dashboard.health.upcoming_vaccines_7d} vacunas</span>
-              <span>🪱 {dashboard.health.upcoming_dewormings_7d} desparasit.</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Distribución de usuarios por rol */}
-      {dashboard && (
-        <div className="section-card">
-          <h3>👥 Distribución por Rol</h3>
-          <div className="role-distribution">
-            <div className="role-item owner">
-              <span className="role-count">{dashboard.users.by_role?.owner || 0}</span>
-              <span className="role-name">Dueños</span>
-            </div>
-            <div className="role-item daycare">
-              <span className="role-count">{dashboard.users.by_role?.daycare || 0}</span>
-              <span className="role-name">Guarderías</span>
-            </div>
-            <div className="role-item vet">
-              <span className="role-count">{dashboard.users.by_role?.vet || 0}</span>
-              <span className="role-name">Veterinarias</span>
-            </div>
-            <div className="role-item admin">
-              <span className="role-count">{dashboard.users.by_role?.admin || 0}</span>
-              <span className="role-name">Admins</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Usuarios sin mascotas */}
-      {dashboard && dashboard.users.without_pets > 0 && (
-        <div className="section-card alert">
-          <h3>⚠️ Atención</h3>
-          <p>
-            <strong>{dashboard.users.without_pets}</strong> usuarios registrados aún no han agregado mascotas.
-          </p>
-        </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -216,7 +450,7 @@ const AdminDashboard = ({ user, onLogout }) => {
       {/* Lista de usuarios */}
       <div className="users-list">
         {users.map(u => (
-          <div key={u.id} className={`user-card ${!u.is_active ? 'inactive' : ''}`}>
+          <div key={u.id} className={`user-card ${!u.is_active ? 'inactive' : ''} ${u.pets_count === 0 ? 'no-pets-highlight' : ''}`}>
             <div className="user-main">
               <div className="user-avatar">
                 {u.role === 'daycare' ? '🏠' : u.role === 'vet' ? '🏥' : u.role === 'admin' ? '👑' : '👤'}
@@ -231,17 +465,20 @@ const AdminDashboard = ({ user, onLogout }) => {
                   <span className={`status-badge ${u.is_active ? 'active' : 'inactive'}`}>
                     {u.is_active ? '✅ Activo' : '❌ Inactivo'}
                   </span>
+                  {u.pets_count === 0 && (
+                    <span className="status-badge warning">⚠️ Sin mascotas</span>
+                  )}
                 </div>
               </div>
             </div>
 
             <div className="user-stats">
-              <div className="stat-mini">
+              <div className={`stat-mini ${u.pets_count === 0 ? 'warning' : ''}`}>
                 <span className="stat-value">{u.pets_count}</span>
                 <span className="stat-label">Mascotas</span>
               </div>
               <div className="stat-mini">
-                <span className="stat-value">{u.total_reminders}</span>
+                <span className="stat-value">{u.total_reminders || 0}</span>
                 <span className="stat-label">Recordatorios</span>
               </div>
               {u.upcoming_reminders_7d > 0 && (
@@ -292,6 +529,99 @@ const AdminDashboard = ({ user, onLogout }) => {
     </div>
   );
 
+  const renderPets = () => (
+    <div className="admin-pets-content">
+      <div className="pets-header">
+        <h2>🐾 Gestión de Mascotas</h2>
+        <span className="pets-count-badge">{pets.length} mascotas</span>
+      </div>
+
+      {/* Filtros */}
+      <div className="filters-bar">
+        <input
+          type="text"
+          placeholder="Buscar por nombre, raza o dueño..."
+          value={petFilters.search}
+          onChange={(e) => setPetFilters({...petFilters, search: e.target.value})}
+          className="search-input"
+        />
+        <select
+          value={petFilters.species}
+          onChange={(e) => setPetFilters({...petFilters, species: e.target.value})}
+          className="filter-select"
+        >
+          <option value="">Todas las especies</option>
+          <option value="dog">🐕 Perros</option>
+          <option value="cat">🐱 Gatos</option>
+          <option value="bird">🦜 Aves</option>
+          <option value="rabbit">🐰 Conejos</option>
+          <option value="other">🐾 Otros</option>
+        </select>
+      </div>
+
+      {/* Tabla de mascotas */}
+      <div className="pets-table-container full">
+        <table className="pets-table">
+          <thead>
+            <tr>
+              <th>Mascota</th>
+              <th>Especie</th>
+              <th>Raza</th>
+              <th>Género</th>
+              <th>Edad</th>
+              <th>Peso</th>
+              <th>Dueño</th>
+              <th>Estado</th>
+              <th>Chip</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredPets.map(pet => (
+              <tr key={pet.id}>
+                <td>
+                  <div className="pet-cell">
+                    {pet.photo ? (
+                      <img src={pet.photo} alt={pet.name} className="pet-photo-mini" />
+                    ) : (
+                      <span className="pet-emoji">{getSpeciesEmoji(pet.species)}</span>
+                    )}
+                    <span className="pet-name">{pet.name}</span>
+                  </div>
+                </td>
+                <td>{getSpeciesLabel(pet.species)}</td>
+                <td>{pet.breed || '-'}</td>
+                <td>{pet.gender === 'male' ? '♂️ Macho' : pet.gender === 'female' ? '♀️ Hembra' : '-'}</td>
+                <td>{pet.age || '-'}</td>
+                <td>{pet.weight ? `${pet.weight} kg` : '-'}</td>
+                <td>
+                  <span className="owner-name">{pet.owner_name || 'Sin dueño'}</span>
+                </td>
+                <td>
+                  <span className={`status-pill ${pet.status || 'active'}`}>
+                    {pet.status === 'active' ? '✓ Activo' : pet.status === 'lost' ? '⚠️ Perdido' : '✓ Activo'}
+                  </span>
+                </td>
+                <td>
+                  {pet.has_chip ? (
+                    <span className="chip-yes">✓ {pet.chip_number || 'Sí'}</span>
+                  ) : (
+                    <span className="chip-no">✗ No</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filteredPets.length === 0 && (
+          <div className="no-results">No se encontraron mascotas con esos filtros</div>
+        )}
+      </div>
+      <div className="table-footer">
+        Mostrando {filteredPets.length} de {pets.length} mascotas
+      </div>
+    </div>
+  );
+
   const renderCreateModal = () => (
     <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -300,6 +630,7 @@ const AdminDashboard = ({ user, onLogout }) => {
           onSuccess={() => {
             setShowCreateModal(false);
             loadUsers();
+            loadAllData();
           }}
           onCancel={() => setShowCreateModal(false)}
         />
@@ -341,6 +672,13 @@ const AdminDashboard = ({ user, onLogout }) => {
             <span className="nav-label">Usuarios</span>
           </button>
           <button
+            className={`nav-item ${activeSection === 'pets' ? 'active' : ''}`}
+            onClick={() => setActiveSection('pets')}
+          >
+            <span className="nav-icon">🐾</span>
+            <span className="nav-label">Mascotas</span>
+          </button>
+          <button
             className={`nav-item ${activeSection === 'reminders' ? 'active' : ''}`}
             onClick={() => setActiveSection('reminders')}
           >
@@ -355,6 +693,7 @@ const AdminDashboard = ({ user, onLogout }) => {
           
           {!loading && activeSection === 'dashboard' && renderDashboard()}
           {!loading && activeSection === 'users' && renderUsers()}
+          {!loading && activeSection === 'pets' && renderPets()}
         </main>
       </div>
 
@@ -384,12 +723,12 @@ const CreateUserForm = ({ onSuccess, onCancel }) => {
     try {
       await createAdminUser({
         ...formData,
-        username: formData.email, // Usar email como username
+        username: formData.email,
       });
-      alert('✅ Usuario creado exitosamente');
+      alert('Usuario creado exitosamente');
       onSuccess();
     } catch (err) {
-      alert('❌ Error: ' + err.message);
+      alert('Error: ' + err.message);
     } finally {
       setLoading(false);
     }

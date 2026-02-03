@@ -552,3 +552,93 @@ def admin_create_user(request):
             {'error': str(e)}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def admin_pets_list(request):
+    """Lista todas las mascotas para el panel de admin"""
+    if not is_admin(request.user):
+        return Response(
+            {'error': 'No tienes permisos de administrador'}, 
+            status=status.HTTP_403_FORBIDDEN
+        )
+    
+    try:
+        # Filtros opcionales
+        species_filter = request.GET.get('species', None)
+        search = request.GET.get('search', None)
+        status_filter = request.GET.get('status', None)
+        
+        pets = Pet.objects.all().select_related('owner', 'owner__profile')
+        
+        if species_filter:
+            pets = pets.filter(species=species_filter)
+        
+        if status_filter:
+            pets = pets.filter(status=status_filter)
+        
+        if search:
+            pets = pets.filter(
+                Q(name__icontains=search) |
+                Q(breed__icontains=search) |
+                Q(owner__first_name__icontains=search) |
+                Q(owner__last_name__icontains=search) |
+                Q(owner__email__icontains=search)
+            )
+        
+        pets_data = []
+        for pet in pets:
+            owner = pet.owner
+            owner_name = f"{owner.first_name} {owner.last_name}".strip() if owner else 'Sin dueño'
+            
+            pets_data.append({
+                'id': pet.id,
+                'name': pet.name,
+                'species': pet.species,
+                'species_display': pet.get_species_display(),
+                'breed': pet.breed,
+                'gender': pet.gender,
+                'gender_display': pet.get_gender_display() if pet.gender else None,
+                'age': pet.age,
+                'weight': float(pet.weight) if pet.weight else None,
+                'status': pet.status,
+                'status_display': pet.get_status_display(),
+                'has_chip': pet.has_chip,
+                'chip_number': pet.chip_number if pet.has_chip else None,
+                'photo': pet.photo.url if pet.photo else None,
+                'owner_id': owner.id if owner else None,
+                'owner_name': owner_name,
+                'owner_email': owner.email if owner else None,
+                'created_at': pet.created_at.isoformat(),
+                'health_records_count': pet.health_records.count(),
+                'vaccines_count': pet.vaccine_records.count(),
+                'dewormings_count': pet.deworming_records.count(),
+            })
+        
+        # Estadísticas rápidas
+        stats = {
+            'total': len(pets_data),
+            'by_species': {},
+            'by_status': {},
+            'with_chip': sum(1 for p in pets_data if p['has_chip']),
+            'without_chip': sum(1 for p in pets_data if not p['has_chip']),
+        }
+        
+        for pet in pets_data:
+            species = pet['species']
+            pet_status = pet['status']
+            stats['by_species'][species] = stats['by_species'].get(species, 0) + 1
+            stats['by_status'][pet_status] = stats['by_status'].get(pet_status, 0) + 1
+        
+        return Response({
+            'pets': pets_data,
+            'stats': stats,
+            'total': len(pets_data)
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response(
+            {'error': str(e)}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

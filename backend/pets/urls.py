@@ -14,7 +14,7 @@ from .views_auth import (
 from .views_admin import (
     admin_dashboard, admin_users_list, admin_user_detail,
     admin_update_user, admin_delete_user, admin_all_reminders,
-    admin_create_user
+    admin_create_user, admin_pets_list
 )
 from .views_daycare import (
     daycare_dashboard, daycare_pets_list, daycare_pet_detail,
@@ -62,6 +62,7 @@ urlpatterns = [
     path('admin/users/<int:user_id>/update/', admin_update_user, name='admin-update-user'),
     path('admin/users/<int:user_id>/delete/', admin_delete_user, name='admin-delete-user'),
     path('admin/reminders/', admin_all_reminders, name='admin-reminders'),
+    path('admin/pets/', admin_pets_list, name='admin-pets'),
     
     # Rutas de guardería
     path('daycare/dashboard/', daycare_dashboard, name='daycare-dashboard'),

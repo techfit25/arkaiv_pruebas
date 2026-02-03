@@ -38,15 +38,21 @@ const AdminDashboard = ({ user, onLogout }) => {
   };
 
   const loadAllData = async () => {
+    // Cargar usuarios
     try {
-      const [usersData, petsData] = await Promise.all([
-        getAdminUsers({}),
-        getAdminPets({})
-      ]);
+      const usersData = await getAdminUsers({});
       setUsers(usersData.users || []);
+    } catch (err) {
+      console.error('Error loading users:', err);
+    }
+    
+    // Cargar mascotas (separado para que no bloquee si falla)
+    try {
+      const petsData = await getAdminPets({});
+      console.log('Pets loaded:', petsData);
       setPets(petsData.pets || []);
     } catch (err) {
-      console.error('Error loading data:', err);
+      console.error('Error loading pets:', err);
     }
   };
 

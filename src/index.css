@@ -85,8 +85,38 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(212, 175, 122, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(27, 58, 82, 0.05) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 40 Q30 30 40 40 Q50 50 60 40 Q70 30 80 40' stroke='%23D4AF7A' stroke-width='2' fill='none' opacity='0.15'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 200px 200px;
+  background-position: 0 0, 0 0, 0 0;
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='10' y='40' font-size='30' opacity='0.03'%3E🐾%3C/text%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  background-position: 0 0;
+  pointer-events: none;
+  z-index: 0;
+  animation: pawMove 20s linear infinite;
+}
+
+@keyframes pawMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 120px 120px; }
 }
 
 code {

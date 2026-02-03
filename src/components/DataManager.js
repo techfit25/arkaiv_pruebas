@@ -93,6 +93,7 @@ const DataProvider = ({ children }) => {
     console.log('🐾 Iniciando registro de mascota:', petData);
     
     try {
+      // NOTA: No enviamos 'owner' porque el backend lo asigna automáticamente desde el usuario autenticado
       const token = localStorage.getItem('jwtToken');
       
       // Preparar FormData para enviar archivos
@@ -107,6 +108,10 @@ const DataProvider = ({ children }) => {
       
       if (petData.birth_date) {
         formData.append('birth_date', petData.birth_date);
+      }
+      
+      if (petData.blood_type) {
+        formData.append('blood_type', petData.blood_type);
       }
       
       // Agregar foto si existe
@@ -131,7 +136,6 @@ const DataProvider = ({ children }) => {
           console.log(`  ${pair[0]}: ${pair[1]}`);
         }
       }
-
       const headers = {
         'Authorization': `Token ${token}`
         // No incluir Content-Type, el navegador lo establecerá automáticamente con el boundary correcto
@@ -187,6 +191,10 @@ const DataProvider = ({ children }) => {
         formData.append('birth_date', petData.birth_date);
       }
       
+      if (petData.blood_type) {
+        formData.append('blood_type', petData.blood_type);
+      }
+      
       // Agregar foto si existe
       if (photoFile) {
         formData.append('photo', photoFile);
@@ -239,8 +247,35 @@ const DataProvider = ({ children }) => {
     }
   };
 
-  const deletePet = (id) => {
-    setPets(prev => prev.filter(pet => pet.id !== id));
+  const deletePet = async (id) => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const headers = {
+        'Authorization': `Token ${token}`
+      };
+
+      const response = await fetch(`${API_BASE_URL}/pets/${id}/`, {
+        method: 'DELETE',
+        headers
+      });
+
+      if (response.ok || response.status === 204) {
+        console.log('✅ Mascota eliminada exitosamente');
+        await loadPetsFromBackend();
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || 'Error al eliminar mascota');
+      }
+    } catch (error) {
+      console.error('❌ Error al eliminar mascota:', error);
+      setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Funciones para Veterinarios

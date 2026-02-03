@@ -155,6 +155,7 @@ class Pet(models.Model):
     weight = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Peso (kg)")
     has_chip = models.BooleanField(default=False, verbose_name="¿Tiene chip?")
     chip_number = models.CharField(max_length=50, blank=True, null=True, verbose_name="Número de chip")
+    blood_type = models.CharField(max_length=10, blank=True, null=True, verbose_name="Tipo de sangre")
     
     # Relaciones
     owner = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Dueño")
